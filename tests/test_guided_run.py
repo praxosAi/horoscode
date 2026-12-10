@@ -123,3 +123,20 @@ class TestRedaction(unittest.TestCase):
         self.assertNotIn("hunter2pw", R.sub("[redacted]", secrets[3]))
         for plain in ["the token count went over the limit", "password reset flow: user clicks the link", "pass key=value pairs to the function", "the secret to this is patience"]:
             self.assertEqual(R.sub("[redacted]", plain), plain)
+
+
+class TestPickingAcrossAgents(unittest.TestCase):
+    def test_every_agent_keeps_a_share_even_when_one_logs_far_more(self):
+        from praxos_audit.adapters import pick_sessions
+
+        found = [{"tool": "claude", "bytes": 20_000_000 + i, "path": f"c{i}"} for i in range(90)]
+        found += [{"tool": "codex", "bytes": 200_000 + i, "path": f"x{i}"} for i in range(30)]
+        found += [{"tool": "hermes", "bytes": 60_000, "path": "h0"}]
+        kept = pick_sessions(found, 60)
+        count = lambda t: sum(1 for s in kept if s["tool"] == t)
+        self.assertEqual(len(kept), 60)
+        self.assertEqual(count("hermes"), 1)
+        self.assertGreaterEqual(count("codex"), 14)
+        self.assertGreaterEqual(count("claude"), 40)
+        self.assertEqual(len(pick_sessions(found[:10], 60)), 10)
+        self.assertEqual(len({s["path"] for s in kept}), 60)

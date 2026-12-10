@@ -489,6 +489,26 @@ def session_owner(path, max_lines=4000):
     return None
 
 
+def pick_sessions(found, limit):
+    """Keep at most `limit` sessions, sharing the places between agents by how many sessions each has.
+
+    Agents log very differently (a Claude Code session can be a hundred times the size of a Codex one), so
+    taking the largest files overall would drop every agent but the wordiest. Within an agent, larger first.
+    """
+    if len(found) <= limit:
+        return sorted(found, key=lambda s: -s["bytes"])
+    by_tool = {}
+    for s in sorted(found, key=lambda s: -s["bytes"]):
+        by_tool.setdefault(s["tool"], []).append(s)
+    share = {t: max(1, round(limit * len(v) / len(found))) for t, v in by_tool.items()}
+    while sum(share.values()) > limit:  # rounding and the one-each floor can overshoot: trim the largest share
+        t = max(share, key=lambda k: share[k])
+        share[t] -= 1
+    kept = [s for t, v in by_tool.items() for s in v[: share[t]]]
+    rest = sorted((s for t, v in by_tool.items() for s in v[share[t] :]), key=lambda s: -s["bytes"])
+    return sorted(kept + rest[: limit - len(kept)], key=lambda s: -s["bytes"])
+
+
 def keep_own_sessions(found):
     """Drop sessions recorded under a different account than most of this machine's sessions.
 

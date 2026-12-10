@@ -8,7 +8,7 @@ import sys
 import time
 
 from . import guide
-from .adapters import TOOLS, discover_sessions, keep_own_sessions, local_tz_name
+from .adapters import TOOLS, discover_sessions, keep_own_sessions, local_tz_name, pick_sessions
 from .ingest import build_seed_cohort, load_audit_report
 from .render import write_html
 
@@ -109,7 +109,7 @@ def main(argv=None):
         found, n_other = keep_own_sessions(found)
         if n_other:
             print(f"Left out {n_other} sessions recorded under another account (a teammate's, restored here).")
-        found = sorted(found, key=lambda s: -s["bytes"])[: args.max_sessions]
+        found = pick_sessions(found, args.max_sessions)
         args.jsonl = [s["path"] for s in found]
         sources = {t: sum(1 for s in found if s["tool"] == t) for t in TOOLS if any(s["tool"] == t for s in found)}
         args.label = args.label or "%d sessions" % len(found)
