@@ -91,7 +91,7 @@ h3{font:600 22px/28px Plex}
 .side{display:grid;min-height:0}.side>div{grid-area:1/1;min-height:0;transition:opacity .26s ease-out,transform .26s ease-out,visibility 0s}.vis{display:flex;flex-direction:column;justify-content:center;gap:14px}.vis img{width:124%;margin:0 -12%;max-height:100%;object-fit:contain}.vis .me{font-size:clamp(20px,1.9vw,26px);line-height:1.35;font-weight:500;max-width:100%}.vis .num{font-size:clamp(56px,7.2vw,112px)}.vis.portrait{overflow:hidden}.vis .num.long{font-size:clamp(44px,4.6vw,72px)}
 .long{opacity:0;transform:translateY(16px);visibility:hidden;overflow:auto;align-self:center;max-height:100%;font-size:16px;line-height:24px}.long p+p{margin-top:12px}.more .long{opacity:1;transform:none;visibility:visible}.more .vis{opacity:0;transform:translateY(-16px);visibility:hidden}
 .share{display:grid;grid-template-columns:min(320px,calc((100vh - 130px)*.5625)) minmax(0,1fr);gap:56px;align-items:center}.share canvas{width:100%;display:block;border-radius:12px;border:1px solid var(--ls)}
-.pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;max-width:min(620px,calc((100vh - 330px)*1.4 + 48px));width:100%}.pick button{border:0;background:none;padding:0;border-radius:12px}.pick [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:500px;width:100%}.pick button{border:0;background:none;padding:0;border-radius:12px}.pick [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .gap{margin-top:14px}.small{font-size:16px}.prompt{border:1px solid var(--ls);background:var(--desk);border-radius:12px;padding:14px 20px;font:400 18px/26px PlexMono}.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}.tip{background:var(--paper);color:var(--ink);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:10px}.tip p{font-size:16px;line-height:25px;color:var(--ink2)}.tip p b{color:var(--ink);font-weight:600}.tips.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.tips.n1{grid-template-columns:minmax(0,620px)}
 #details{position:fixed;inset:0 0 0 auto;margin:0;width:min(560px,100vw);max-width:none;height:100dvh;max-height:none;border:0;border-left:1px solid #e4e5e7;padding:24px 28px 48px;overflow:auto;background:#fff;color:#101216;font-size:16px;line-height:25px}#details::backdrop{background:rgba(16,18,22,.32)}
@@ -216,7 +216,7 @@ const SCENES = {
   match: () => ['sky', 'full', `<div class="in two"><div class="who" id="who"><div class="col" id="w0"><p class="lead r">You build best with</p><h2 class="r">${esc(S.best.name)}</h2><p class="sub r">${esc(S.best.line.you)}</p><p class="lead gap r">You clash with</p><h2 class="r">${esc(S.clash.name)}</h2><p class="sub r">${esc(S.clash.line.you)}</p><p class="sub small gap r">Pick any type to see how you would work together.</p></div><div class="col off" id="w1" aria-live="polite"></div></div><div class="types map" id="map">${TYPES.map(tile).join('')}</div></div>`],
   reading: () => ['light', '', `<div class="in"><h2 class="r">Your reading</h2><div class="acc" id="acc" style="--n:${S.reading.length}">${S.reading.map((q, i) => `<article class="pn t-${PANEL_THEMES[i]}"><button class="tab" data-panel="${i}"><span>${esc(q.title)}</span></button><div class="body"><div class="col">${q.headline === q.title ? '' : `<small>${esc(q.title)}</small>`}<h3>${esc(q.headline)}</h3><p>${esc(q.short)}</p><button class="btn s" data-more aria-expanded="false">Read more</button></div><div class="side"><div class="vis ${q.visual.kind}">${q.visual.kind === 'portrait' && PANEL_THEMES[i] === 'fantasy' ? '' : visual(q.visual)}</div><div class="long" tabindex="-1">${q.text.map(p => `<p>${esc(p)}</p>`).join('')}</div></div></div></article>`).join('')}</div></div>`],
   invite: () => ['light', 'full', `<div class="in two"><div class="col"><h2 class="r">There is more in your sessions</h2><p class="lead r">Counting can tell you your type. Your own agent can tell you why.</p><p class="sub r">It reads a few short excerpts and writes your reading, using your own words. The light pass reads 6 excerpts and takes a few minutes. The full pass reads 16, uses around 150k tokens, and also works out whose fault things were.</p><p class="prompt r">${esc(S.invite)}</p><button class="btn" data-copy="invite">Copy the prompt</button><p class="sub small">Paste it into the agent that made this page.</p></div><img class="art hero-art" src="${ART.ink}" alt=""></div>`],
-  share: () => ['ocean', '', `<div class="in share"><canvas id="big" width="1080" height="1920" role="img"></canvas><div class="col"><h2>Post your type</h2><p class="sub">Pick a card. Each one is a story image, ready for Instagram.</p><div class="pick" id="pick"></div><p class="sub small" id="careful" hidden>These are your own words. Check this one before you post it.</p><div class="acts"><button class="btn" id="sv">Save image</button><button class="btn s" id="cp">Copy image</button><button class="btn s" data-copy="caption">Copy caption</button><button class="btn s" id="px">Post on X</button></div></div></div>`],
+  share: () => ['ocean', '', `<div class="in share"><canvas id="big" width="1080" height="1920" role="img"></canvas><div class="col"><h2>Post your type</h2><p class="sub">Pick a card. Each one is a story image, ready for Instagram.</p><div class="pick" id="pick"></div><p class="sub small" id="careful" hidden>These are your own words. Check this one before you post it.</p><div class="acts"><button class="btn" id="sv">Save image</button><button class="btn s" id="cp">Copy image</button><button class="btn s" data-copy="caption">Copy caption</button><button class="btn s" id="px">Post on X</button><button class="btn s" id="li">Post on LinkedIn</button></div></div></div>`],
   tips: () => {
     const n = S.tips.length;
     return ['light', '', `<div class="in"><h2>Want an even smoother month?</h2><p class="sub gap">${n === 1 ? 'One small idea, picked from how you already work.' : `${n === 2 ? 'Two' : 'Three'} small ideas, picked from how you already work. Take one or none.`}</p><div class="tips n${n}">${S.tips.map((q, i) => `<article class="tip t-${['calm', 'sky', 'cute'][i]}">${icon(q.id, 32)}<h3>${esc(q.title)}</h3><p>${esc(q.idea)}</p><p><b>With Praxos</b> · ${esc(q.praxos)}</p></article>`).join('')}</div><p class="sub small gap"><a href="${esc(S.links.praxos)}" target="_blank" rel="noopener">See Praxos</a></p></div>`];
@@ -384,7 +384,7 @@ const W = 1080, H = 1920, L = 84, R = 996, END = 99;
 const TH = {};
 let x, K, EX = false, guessed = null;
 const pics = {};
-const v = (you, me) => EX ? me : you;
+const v = (you, named) => EX && S.name && named ? named(S.name) : you; // a saved card says "you", or the person's name; never "I"
 const F = (size, weight, mono) => `${weight || 400} ${size}px ${mono ? 'PlexMono, monospace' : 'Plex, sans-serif'}`;
 const a = (t, s, d) => { const k = Math.max(0, Math.min(1, (t - s) / (d || 0.35))); return 1 - (1 - k) ** 3; };
 function theme(name) {
@@ -428,6 +428,14 @@ function portrait(id, Y, h, k) {
 function bubble(s, Y, size, k) { x.font = F(size); const w = Math.min(R - L, x.measureText(s).width + 80); faded(k, () => box(R - w, Y, w, size * 2.1, size * 0.74, K.bubble)); T(s, Y + size * 1.39, size, { x: R - w + 40, k, max: 9999 }); }
 const count = (n, t, s, d) => nf(Math.round(n * a(t, s, d || 0.9)));
 
+// the four letters, each starting its word, over the habit it stands for
+function letters(Y, k) {
+  const col = (R - L) / 4;
+  S.axes.forEach((q, i) => {
+    const X = L + i * col; x.font = F(66, 700); const w = x.measureText(q.letter).width;
+    T(q.letter, Y, 66, { x: X, w: 700, c: K.cobalt, k, max: 9999 }); T(q.word.slice(1), Y, 30, { x: X + w, w: 500, k, max: 9999 }); T(q.habit, Y + 46, 28, { x: X, c: K.ink2, k, max: 9999 });
+  });
+}
 const CARDS = {
   Opening: { theme: 'light', alt: () => 'This is how you build.', draw(t) {
     T(S.name ? `${S.name}, this is how you build` : 'This is how you build', 420, 138, { w: 700, k: a(t, 0.1) });
@@ -439,40 +447,40 @@ const CARDS = {
     });
   } },
   Volume: { theme: 'sky', alt: () => `${nf(S.prompts)} prompts in ${nf(S.days)} active days.`, draw(t) {
-    T(v('You sent', 'I sent'), 370, 60, { w: 600, k: a(t, 0) });
+    T(v('You sent', n => `${n} sent`), 370, 60, { w: 600, k: a(t, 0) });
     T(t < 1.1 ? count(S.prompts, t, 0.2) : nf(S.prompts), 665, fit(nf(S.prompts), 360), { w: 700, k: a(t, 0.1, 0.2), max: 9999 });
     T(`prompts in ${nf(S.days)} active day${S.days === 1 ? '' : 's'}`, 790, 60, { w: 600, k: a(t, 0.9) });
     const n = S.ratio; if (!n) return;
     faded(a(t, 1.9), () => { box(R - 480, 890, 480, 92, 40, K.cobalt); box(R - 440, 926, 400, 20, 10, K.oncobalt); });
     const g = Math.min(56, 340 / n);
     for (let i = 0; i < n; i++) { const q = a(t, 2.3 + i * 0.12, 0.25); faded(q, () => box(L, 1030 + i * g, LINES[i % 9] * 7.4 * q, Math.min(20, g * 0.6), 10, K.ink3)); }
-    T(v(`For every line you wrote, they wrote about ${n}.`, `For every line I wrote, my agents wrote about ${n}.`), 1420, EX ? 38 : 42, { k: a(t, 2.5 + n * 0.12), c: K.ink2 });
+    T(v(EX ? `For every line you wrote, your agents wrote about ${n}.` : `For every line you wrote, they wrote about ${n}.`, p => `For every line ${p} wrote, the agents wrote about ${n}.`), 1420, EX ? 38 : 42, { k: a(t, 2.5 + n * 0.12), c: K.ink2 });
   } },
   Word: { needs: 'word', theme: 'cute', alt: () => S.word.word ? `Favourite word: ${S.word.word}.` : `${S.word.chars} characters in a typical prompt.`, draw(t) {
     const w = S.word;
     if (!w.word) {
-      T(v(w.title.you, w.title.me), 370, 60, { w: 600, k: a(t, 0) }); big(nf(w.chars), 730, 460, a(t, 0.8, 0.25));
-      T(v('characters in your typical prompt', 'characters in my typical prompt'), 830, 52, { k: a(t, 1.2), c: K.ink2 });
+      T(v(w.title.you, n => w.title.named.replace('{name}', n)), 370, 60, { w: 600, k: a(t, 0) }); big(nf(w.chars), 730, 460, a(t, 0.8, 0.25));
+      T(v('characters in your typical prompt', n => `characters in ${n}’s typical prompt`), 830, 52, { k: a(t, 1.2), c: K.ink2 });
       for (let i = 0; i < 5; i++) faded(a(t, 1.8 + i * 0.15), () => box(R - [700, 820, 600, 760, 420][i], 960 + i * 80, [700, 820, 600, 760, 420][i], 44, 22, K.bubble));
       return;
     }
-    T(v('You have a favourite word', 'I have a favourite word'), 370, 60, { w: 600, k: a(t, 0) }); big(curly(w.word), 700, 360, a(t, 1, 0.25));
-    T(v(`It is in ${nf(w.count)} of your ${nf(S.prompts)} prompts`, `It is in ${nf(w.count)} of my ${nf(S.prompts)} prompts`), 810, 48, { k: a(t, 1.5), c: K.ink2 });
+    T(v('You have a favourite word', n => `${n} has a favourite word`), 370, 60, { w: 600, k: a(t, 0) }); big(curly(w.word), 700, 360, a(t, 1, 0.25));
+    T(v(`It is in ${nf(w.count)} of your ${nf(S.prompts)} prompts`, n => `It is in ${nf(w.count)} of ${n}’s ${nf(S.prompts)} prompts`), 810, 48, { k: a(t, 1.5), c: K.ink2 });
     let X = R, Y = 890; x.font = F(40); const bw = x.measureText(w.word).width + 56;
     for (let i = 0; i < Math.min(w.count, 60); i++) { if (X - bw < L) { X = R; Y += 88; } if (Y > 1380) break; const k = a(t, 1.9 + i * 0.04, 0.2), bx = X - bw; faded(k, () => box(bx, Y, bw, 72, 30, K.bubble)); T(w.word, Y + 49, 40, { x: bx + 28, k, max: 400 }); X -= bw + 14; }
   } },
   Hour: { needs: 'hours', theme: () => S.hours.theme, alt: () => `Busiest hour ${hh(S.hours.peak)}:00.`, draw(t) {
     const h = S.hours, m = Math.max(...h.bars), w = (R - L) / 24;
-    T(v(h.title.you, h.title.me), 370, 60, { w: 600, k: a(t, 0) }); big(hh(h.peak) + ':00', 790, 350, a(t, 1, 0.25));
-    T(v('is your busiest hour', 'is my busiest hour'), 880, 52, { k: a(t, 1.3), c: K.ink2 });
+    T(h.title.you, 370, 60, { w: 600, k: a(t, 0) }); big(hh(h.peak) + ':00', 790, 350, a(t, 1, 0.25));
+    T('is your busiest hour', 880, 52, { k: a(t, 1.3), c: K.ink2 });
     h.bars.forEach((n, i) => { const b = Math.max(8, n / m * 300 * a(t, 1.5 + i * 0.03)); box(L + i * w + 4, 1270 - b, w - 8, b, Math.min(8, b / 2), i === h.peak ? K.cobalt : K.ls); });
     [0, 6, 12, 18].forEach(q => T(hh(q), 1318, 30, { x: L + q * w + 4, c: K.ink3, k: a(t, 1.5), max: 99 }));
-    T(v(`${h.night}% of your prompts came between 22:00 and 05:00`, `${h.night}% of my prompts came between 22:00 and 05:00`), 1420, 36, { k: a(t, 2.5), c: K.ink2 });
+    T(`${h.night}% of your prompts came between 22:00 and 05:00`, 1420, 36, { k: a(t, 2.5), c: K.ink2 });
   } },
   Guess: { needs: 'guess', theme: 'ocean', alt: () => guessed === null && !EX ? 'Guess: what is the most sessions you used in one hour?' : `${S.guess.answer} sessions in one hour.`, draw(t) {
     if (!EX && guessed === null) { T('Take a guess', 370, 48, { w: 500, c: K.ink2 }); T('What is the most sessions you used in one hour?', 480, 96, { w: 700, k: a(t, 0.1) }); return; }
     const n = S.guess.answer, rows = rowsFor(n), all = rows.shown + (rows.more ? 1 : 0), h = Math.min(110, 570 / all);
-    T(v(guessed === n ? 'You know yourself. It was' : `You said ${guessed}. It was`, 'The most I had going at once'), 370, 52, { w: 600 }); big(count(n, t, 0.1, 0.6), 730, 440, a(t, 0, 0.2)); T('sessions in one hour', 820, 60, { w: 600, k: a(t, 0.6) });
+    T(!EX ? (guessed === n ? 'You know yourself. It was' : `You said ${guessed}. It was`) : v('The most you had going at once', p => `The most ${p} had going at once`), 370, 52, { w: 600 }); big(count(n, t, 0.1, 0.6), 730, 440, a(t, 0, 0.2)); T('sessions in one hour', 820, 60, { w: 600, k: a(t, 0.6) });
     for (let i = 0; i < all; i++) {
       const k = a(t, 0.8 + i * 0.1, 0.25), Y = 880 + i * h, s = Math.min(40, h * 0.5);
       faded(k, () => { box(L, Y, R - L, h - 10, 12, K.desk, K.ls); glyph('m4 17 6-5-6-5M12 19h8', L + 24, Y + (h - 10 - s) / 2, s, K.ink2); x.beginPath(); x.arc(R - 34, Y + (h - 10) / 2, 9, 0, 7); x.fillStyle = K.cobalt; x.fill(); });
@@ -481,8 +489,8 @@ const CARDS = {
   } },
   Unanswered: { needs: 'asks', theme: 'dark', alt: () => `${S.asks.unanswered}% of questions got no answer.`, draw(t) {
     const q = S.asks, n = q.unanswered + '%', size = fit(n, 270, 640);
-    T(v(`Your agents asked you ${nf(q.total)} questions`, `My agents asked me ${nf(q.total)} questions`), 390, 92, { w: 700, k: a(t, 0) });
-    if (q.sampled) T(v('in the parts your agent read', 'in the sample an agent read'), 610, 42, { c: K.ink2, k: a(t, 0.4) });
+    T(`Your agents asked you ${nf(q.total)} questions`, 390, 92, { w: 700, k: a(t, 0) });
+    if (q.sampled) T('in the parts your agent read', 610, 42, { c: K.ink2, k: a(t, 0.4) });
     const k = a(t, 1.5, 0.25); x.font = F(size, 700); const w = Math.max(400, x.measureText(n).width + 170);
     faded(k, () => box(L, 700, w, 400, 200, K.red)); T(n, 900 + size * 0.35, size, { x: L + w / 2, al: 'center', w: 700, c: '#fff', k, max: 9999 });
     T('left on read', 1230, 92, { w: 700, k: a(t, 2.1) }); T(`${q.answered}% answered straight away`, 1320, 48, { k: a(t, 2.9), c: K.ink2 });
@@ -490,35 +498,35 @@ const CARDS = {
   Verdict: { needs: 'verdict', theme: 'warm', alt: () => `${S.verdict.not_me}% of what went wrong was not on you.`, draw(t) {
     const q = S.verdict, u = t - 2;
     if (u < 0) { T('When something went wrong, was it you?', 720, 128, { w: 700, k: a(t, 0.1) * (1 - a(t, 1.75, 0.25)) }); return; }
-    T('When something went wrong,', 370, 60, { w: 600, k: a(u, 0) }); big(q.not_me + '%', 680, 370, a(u, 0.2, 0.25)); T(v('was not on you', 'was not on me'), 785, 60, { w: 600, k: a(u, 0.5) });
-    q.split.forEach((s, i) => { const Y = 890 + i * 104, k = a(u, 1 + i * 0.18); T(s.me ? v('You', 'Me') : s.label, Y + 10, 42, { k, w: s.me ? 600 : 400, max: 500 }); T(s.pct + '%', Y + 10, 42, { x: R, al: 'right', k, w: 600, max: 200 }); faded(k, () => { box(L, Y + 32, R - L, 18, 9, K.fill); box(L, Y + 32, Math.max(18, (R - L) * s.pct / 100 * k), 18, 9, s.me ? K.amberdot : K.ink); }); });
+    T('When something went wrong,', 370, 60, { w: 600, k: a(u, 0) }); big(q.not_me + '%', 680, 370, a(u, 0.2, 0.25)); T('was not on you', 785, 60, { w: 600, k: a(u, 0.5) });
+    q.split.forEach((s, i) => { const Y = 890 + i * 104, k = a(u, 1 + i * 0.18); T(s.me ? 'You' : s.label, Y + 10, 42, { k, w: s.me ? 600 : 400, max: 500 }); T(s.pct + '%', Y + 10, 42, { x: R, al: 'right', k, w: 600, max: 200 }); faded(k, () => { box(L, Y + 32, R - L, 18, 9, K.fill); box(L, Y + 32, Math.max(18, (R - L) * s.pct / 100 * k), 18, 9, s.me ? K.amberdot : K.ink); }); });
     T(`${nf(q.found)} moments, judged by an agent${q.margin ? `, give or take ${q.margin} points` : ''}`, 1435, 32, { k: a(u, 2), c: K.ink3 });
   } },
   Type: { theme: 'light', alt: () => `${S.type}. ${S.def}`, draw(t) {
     const u = t - 1.6;
     if (u < 0) { T(`So${S.name ? ', ' + S.name + '. You' : ', you'} are ${S.article || ''}…`, 800, 120, { w: 700, k: a(t, 0.1) * (1 - a(t, 1.4, 0.2)) }); return; }
-    portrait(S.id, 270, 690, a(u, 0, 0.4)); T(S.type, 1130, fit(S.type, 170), { w: 700, k: a(u, 0.3), max: 9999 });
-    T(v(S.def, S.line), 1215, 44, { k: a(u, 0.9), c: K.ink2 }); T(S.axes.map(q => q.habit).join(' · '), 1435, 34, { w: 500, k: a(u, 1.4) });
+    portrait(S.id, 230, 650, a(u, 0, 0.4)); if (EX) T(`${v('You are', n => n + ' is')} ${S.article || ''}`.trim(), 968, 46, { w: 500, c: K.ink2 }); T(S.type, 1130, fit(S.type, 170), { w: 700, k: a(u, 0.3), max: 9999 });
+    T(EX ? S.line : S.def, 1215, 44, { k: a(u, 0.9), c: K.ink2 }); letters(1400, a(u, 1.4));
   } },
   Habits: { theme: 'calm', alt: () => 'Four habits: ' + S.axes.map(q => q.habit).join(', ') + '.', draw(t) {
     const h = `Why ${S.type}?`; T(h, 390, fit(h, 112), { w: 700, k: a(t, 0), max: 9999 });
     S.axes.forEach((q, i) => { const Y = 620 + i * 212, k = a(t, 0.7 + i * 0.6); T(q.habit, Y, 66, { w: 700, k }); T(q.firm, Y, 34, { x: R, al: 'right', c: K.ink3, k, max: 450 }); faded(k, () => { box(L, Y + 44, R - L, 24, 12, K.fill); box(L, Y + 44, (R - L) * q.pct / 100 * k, 24, 12, '#1f57cf'); x.fillStyle = K.paper; x.fillRect((L + R) / 2 - 1, Y + 44, 3, 24); }); });
   } },
   Quote: { needs: 'quote', theme: 'fantasy', careful: true, alt: () => curly(S.quote), draw(t) {
-    T(v('You really typed this', 'I really typed this'), 370, 60, { w: 600, k: a(t, 0) });
+    T(v('You really typed this', n => `${n} really typed this`), 370, 60, { w: 600, k: a(t, 0) });
     const q = curly(S.quote), size = q.length > 110 ? 64 : q.length > 60 ? 84 : 98, lines = wrap(q, F(size, 600), R - L - 120), h = lines.length * size * 1.22 + 110, k = a(t, 0.8, 0.25), Y = 450 + Math.max(0, (820 - h) / 2);
     faded(k, () => box(L, Y, R - L, h, 56, K.bubble, K.ls)); lines.forEach((l, i) => T(l, Y + size + 40 + i * size * 1.22, size, { x: L + 60, w: 600, k, max: 9999 }));
     T('To a coding agent', Math.min(1430, Y + h + 90), 42, { k: a(t, 1.8), c: K.ink2 });
   } },
   Match: { theme: 'sky', alt: () => `Builds best with ${S.best.name}, clashes with ${S.clash.name}.`, draw(t) {
-    T(v('You build best with', 'I build best with'), 370, 52, { w: 600, k: a(t, 0) }); const s = fit(S.best.name, 150);
-    T(S.best.name, 400 + s, s, { w: 700, k: a(t, 0.7), max: 9999 }); T(v(S.best.line.you, S.best.line.me), 475 + s, 42, { k: a(t, 1.2), c: K.ink2 });
+    T('You build best with', 370, 52, { w: 600, k: a(t, 0) }); const s = fit(S.best.name, 150);
+    T(S.best.name, 400 + s, s, { w: 700, k: a(t, 0.7), max: 9999 }); T(S.best.line.you, 475 + s, 42, { k: a(t, 1.2), c: K.ink2 });
     portrait(S.best.id, 710, 370, a(t, 0.9)); x.fillStyle = K.ls; x.fillRect(L, 1100, R - L, 3);
-    T(v('You clash with', 'I clash with'), 1180, 44, { w: 600, k: a(t, 2.2) }); T(S.clash.name, 1280, fit(S.clash.name, 92), { w: 700, k: a(t, 2.5), max: 9999 }); T(v(S.clash.line.you, S.clash.line.me), 1355, 40, { k: a(t, 2.9), c: K.ink2 });
+    T('You clash with', 1180, 44, { w: 600, k: a(t, 2.2) }); T(S.clash.name, 1280, fit(S.clash.name, 92), { w: 700, k: a(t, 2.5), max: 9999 }); T(S.clash.line.you, 1355, 40, { k: a(t, 2.9), c: K.ink2 });
   } },
   Recap: { theme: 'light', alt: () => `${S.type}. ` + S.recap.map(r => `${r.value} ${r.you}`).join(', ') + '.', draw(t) {
     portrait(S.id, 270, 480, a(t, 0)); T(S.type, 890, fit(S.type, 150), { w: 700, k: a(t, 0.2), max: 9999 }); T(S.line, 960, 40, { k: a(t, 0.4), c: K.ink2 });
-    S.recap.forEach((r, i) => { const X = L + i % 2 * 466, Y = 1070 + (i >> 1) * 200, k = a(t, 0.7 + i * 0.15); faded(k, () => box(X, Y, 446, 180, 30, null, K.ls)); T(r.value, Y + 92, 78, { x: X + 32, w: 700, k, max: 400 }); T(v(r.you, r.me), Y + 146, 36, { x: X + 32, c: K.ink2, k, max: 400 }); });
+    S.recap.forEach((r, i) => { const X = L + i % 2 * 466, Y = 1070 + (i >> 1) * 200, k = a(t, 0.7 + i * 0.15); faded(k, () => box(X, Y, 446, 180, 30, null, K.ls)); T(r.value, Y + 92, 78, { x: X + 32, w: 700, k, max: 400 }); T(r.you, Y + 146, 36, { x: X + 32, c: K.ink2, k, max: 400 }); });
   } }
 };
 const usable = names => names.filter(n => !CARDS[n].needs || S[CARDS[n].needs]);
@@ -547,7 +555,7 @@ $('ask').onclick = e => { if (e.target.dataset.tell) { guessed = +e.target.datas
 $('zl').onclick = () => turn(card - 1); $('zr').onclick = () => turn(card + 1); $('see').onclick = () => show('why');
 
 /* ---------------------------------------------------------------- saving and sharing */
-const PICK = usable(['Type', 'Recap', 'Match', 'Hour', 'Word', 'Guess', 'Unanswered', 'Verdict', 'Volume', 'Quote']);
+const PICK = usable(['Type', 'Word', 'Guess', S.quote ? 'Quote' : 'Volume']);
 let chosen = 0;
 const phone = matchMedia('(pointer:coarse)').matches && !!navigator.canShare;
 function choose(i) {
@@ -569,6 +577,8 @@ function setUpSharing() {
   $('sv').onclick = save;
   $('cp').onclick = () => $('big').toBlob(b => { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(() => toast('Image copied'), () => toast('This browser cannot copy images. Use Save image.')); } catch (e) { toast('This browser cannot copy images. Use Save image.'); } });
   $('px').onclick = () => { open('https://x.com/intent/tweet?text=' + encodeURIComponent(S.caption), '_blank', 'noopener'); toast('X opens with the caption. Add the saved image yourself.'); };
+  // LinkedIn may drop the prefilled text, so the caption goes on the clipboard too
+  $('li').onclick = () => { try { navigator.clipboard.writeText(S.caption).catch(() => {}); } catch (e) {} open('https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(S.caption), '_blank', 'noopener'); toast('LinkedIn opens with the caption, which is also copied. Add the saved image yourself.'); };
   choose(0);
 }
 to(0, 0); turn(0);

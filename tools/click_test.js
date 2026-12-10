@@ -23,12 +23,12 @@ setTimeout(async () => {
     q('#info').click(); R.detailsOpen = q('#details').open;
     const so = q('#send-open'); if (so) { so.click(); R.sendAsks = !q('#send-confirm').hidden && q('#send-confirm').textContent.includes('http'); q('#send-cancel').click(); R.sendCancelled = q('#send-confirm').hidden; }
     all('[data-copy]').forEach(b => b.click()); await wait(50); R.copied = copied.map(t => String(t).slice(0, 60)); q('#shut').click(); R.detailsClosed = !q('#details').open;
-    const opened = []; window.open = u => { opened.push(u); return null; }; q('#px').click(); R.post = decodeURIComponent(opened[0] || '').slice(0, 120);
+    const opened = []; window.open = u => { opened.push(u); return null; }; q('#px').click(); R.post = decodeURIComponent(opened[0] || '').slice(0, 120); q('#li').click(); R.linkedin = /^https:\/\/www\.linkedin\.com\//.test(opened[1] || '');
     const dl = []; HTMLAnchorElement.prototype.click = function () { if (this.download) dl.push(this.download); }; q('#sv').click(); await wait(3000); R.downloads = dl;
     R.badWords = (document.body.innerText.match(/undefined|\bnull\b|NaN/g) || []).length;
     R.requests = performance.getEntriesByType('resource').filter(e => /^http/.test(e.name)).length;
   } catch (e) { R.exception = String(e && e.stack || e); }
   R.errors = window.__errs;
-  R.ok = !R.exception && !R.errors.length && R.ready && R.dots && R.everySceneReached && R.back && R.home && R.oneVisible && R.types === 16 && R.typeBack && R.readMore && !R.cards.join().includes('BLANK') && R.detailsOpen && R.detailsClosed && R.copied.every(Boolean) && R.downloads.length === 1 && !R.badWords && !R.requests && (R.sendAsks === undefined || (R.sendAsks && R.sendCancelled));
+  R.ok = !R.exception && !R.errors.length && R.ready && R.dots && R.everySceneReached && R.back && R.home && R.oneVisible && R.types === 16 && R.typeBack && R.readMore && !R.cards.join().includes('BLANK') && R.detailsOpen && R.detailsClosed && R.copied.every(Boolean) && R.downloads.length === 1 && R.linkedin && R.cards.length === 4 && !R.badWords && !R.requests && (R.sendAsks === undefined || (R.sendAsks && R.sendCancelled));
   const pre = document.createElement('pre'); pre.id = '__test'; pre.textContent = '@@@' + JSON.stringify(R) + '@@@'; document.body.appendChild(pre);
 }, 500);

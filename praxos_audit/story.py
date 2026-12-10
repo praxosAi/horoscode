@@ -1,8 +1,8 @@
 """Turn an AuditReport into the `story` the page draws: which scenes exist, and every word and number in them.
 
 The template only draws. Anything that depends on the data (is there enough of it, which sentence is true for
-this person) is decided here, so it can be tested. Sentences that also appear on saved images come as
-{"you": ..., "me": ...}: the page speaks to the reader, the image speaks for them.
+this person) is decided here, so it can be tested. Saved images say "you", or the person's name when there is
+one ({"you": ..., "named": ...}); they never say "I". The caption is the one text in the person's own voice.
 """
 
 import re
@@ -31,7 +31,7 @@ FLIP = {
     "H": "Open more sessions", "V": "Stick to one session", "B": "Keep adding to a session", "S": "Give each session one job",
     "A": "Let your agents run longer", "C": "Check in more often", "F": "Reply faster", "D": "Read more before you reply",
 }
-# code: (line, with the best match, with the clash). "You" is only ever a subject, so "I" can replace it.
+# code: (line, with the best match, with the clash)
 TYPE_LINES = {
     "HBAF": ("Every front open, every agent told to go.", "You start everything. They read everything.", "They say go too. Nobody remembers who touched staging."),
     "HBAD": ("Big bets in parallel, read later.", "You launch it. They land it.", "They come back late too. Nothing gets a second look."),
@@ -80,11 +80,6 @@ def _count(n, one, many=None):
     return f"{_n(n)} {one if int(round(n)) == 1 else many or one + 's'}"
 
 
-def _both(line):
-    """A line where "You" is only ever a subject, in both voices."""
-    return {"you": line, "me": re.sub(r"\bYou\b", "I", line)}
-
-
 def article(name):
     return "" if name.startswith("The ") else "an" if name[0] in "AEIOU" else "a"
 
@@ -130,11 +125,11 @@ def _word(report):
     if not med:
         return None
     if med <= 100:
-        title = {"you": "You do not waste words", "me": "I do not waste words"}
+        title = {"you": "You do not waste words", "named": "{name} does not waste words"}
     elif med >= 400:
-        title = {"you": "You like to explain", "me": "I like to explain"}
+        title = {"you": "You like to explain", "named": "{name} likes to explain"}
     else:
-        title = {"you": "This is your typical prompt", "me": "This is my typical prompt"}
+        title = {"you": "This is your typical prompt", "named": "This is {name}’s typical prompt"}
     return {"chars": int(round(med)), "title": title}
 
 
@@ -150,13 +145,13 @@ def _hours(report):
     peak = hours.index(max(hours))
     night = round(100.0 * sum(hours[h] for h in (22, 23, 0, 1, 2, 3, 4)) / total)
     if peak < 6:
-        title = {"you": "Most people are asleep. You are typing.", "me": "Most people are asleep. I am typing."}
+        title = {"you": "Most people are asleep. You are typing."}
     elif night >= 25 and peak >= 12:
-        title = {"you": "You start late and finish later.", "me": "I start late and finish later."}
+        title = {"you": "You start late and finish later."}
     elif night < 10:
-        title = {"you": "You work in daylight.", "me": "I work in daylight."}
+        title = {"you": "You work in daylight."}
     else:
-        title = {"you": "This is when you build.", "me": "This is when I build."}
+        title = {"you": "This is when you build."}
     return {"bars": hours, "peak": peak, "night": night, "title": title, "theme": "midnight" if night >= 25 or peak < 6 else "warm"}
 
 
@@ -309,19 +304,19 @@ def _reading(report, verdict):
 
 
 def _recap(s, report):
-    out = [{"value": _n(s["prompts"]), "you": "prompts", "me": "prompts"}]
+    out = [{"value": _n(s["prompts"]), "you": "prompts"}]
     if s["hours"]:
-        out.append({"value": f"{s['hours']['peak']:02d}:00", "you": "busiest hour", "me": "busiest hour"})
+        out.append({"value": f"{s['hours']['peak']:02d}:00", "you": "busiest hour"})
     if s["asks"]:
-        out.append({"value": f"{s['asks']['unanswered']}%", "you": "questions left on read", "me": "questions left on read"})
+        out.append({"value": f"{s['asks']['unanswered']}%", "you": "questions left on read"})
     if s["verdict"]:
-        out.append({"value": f"{s['verdict']['not_me']}%", "you": "of failures not on you", "me": "of failures not on me"})
+        out.append({"value": f"{s['verdict']['not_me']}%", "you": "of failures not on you"})
     if s["guess"]:
-        out.append({"value": _n(s["guess"]["answer"]), "you": "sessions in one hour", "me": "sessions in one hour"})
+        out.append({"value": _n(s["guess"]["answer"]), "you": "sessions in one hour"})
     streak = (report.get("chronotype") or {}).get("longest_streak_days") or 0
     if streak >= 2:
-        out.append({"value": _count(streak, "day"), "you": "longest streak", "me": "longest streak"})
-    out.append({"value": _n(s["days"]), "you": "active days", "me": "active days"})
+        out.append({"value": _count(streak, "day"), "you": "longest streak"})
+    out.append({"value": _n(s["days"]), "you": "active days"})
     return out[:4]
 
 
@@ -390,8 +385,8 @@ def build_story(report):
         "ratio": min(12, int(round(ratio))) if ratio and ratio >= 1.5 else None,
         "word": _word(report), "hours": _hours(report), "guess": _guess(report), "asks": _asks(report, sampled), "verdict": _verdict(report, sampled),
         "axes": _axes(report),
-        "best": {"id": comp["best_match_id"], "name": ARCHETYPES[comp["best_match_id"]]["name"], "line": _both(best_line)},
-        "clash": {"id": comp["clash_with_id"], "name": ARCHETYPES[comp["clash_with_id"]]["name"], "line": _both(clash_line)},
+        "best": {"id": comp["best_match_id"], "name": ARCHETYPES[comp["best_match_id"]]["name"], "line": {"you": best_line}},
+        "clash": {"id": comp["clash_with_id"], "name": ARCHETYPES[comp["clash_with_id"]]["name"], "line": {"you": clash_line}},
     }
     s["reading"] = _reading(report, s["verdict"])
     s["quote"] = next((p["visual"]["lines"][0] for p in s["reading"] or [] if p["visual"]["kind"] == "quote"), None)

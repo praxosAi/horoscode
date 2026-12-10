@@ -110,6 +110,14 @@ class TestStory(unittest.TestCase):
             self.assertTrue(all(q[1] >= 0 for q in a["squares"]))
             self.assertLessEqual(abs(a["unanswered"] - vals[3]), 0.5)
 
+    def test_saved_images_never_speak_in_the_first_person(self):
+        import re
+
+        page = open(os.path.join(os.path.dirname(__file__), "..", "praxos_audit", "template.html"), encoding="utf-8").read()
+        cards = page[page.index("const CARDS = {"):page.index("const usable = ")]
+        words = " ".join(re.findall(r"'[^']*'|`[^`]*`", cards))
+        self.assertIsNone(re.search(r"\b(I|I’m|my|My|me|Me)\b(?!\.)", words), words)
+
     def test_every_tip_the_scoring_can_pick_has_copy(self):
         with open(os.path.join(os.path.dirname(__file__), "..", "praxos_audit", "scoring.py"), encoding="utf-8") as fh:
             src = fh.read()
