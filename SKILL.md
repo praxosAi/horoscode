@@ -30,9 +30,16 @@ CLI --out ./praxos-audit.html
 
 With no source given it finds sessions from the last 30 days in every supported agent, leaves out any recorded under another account, and reads all of them (`--max-sessions N` caps it). Useful flags: `--days 90`, `--tools claude codex gemini`, `--jsonl <files>`, `--verify-git <repo>`.
 
-Tell the user their type in one sentence (the command prints it) and give them the path to open. Do not list the evidence; the page reveals it step by step. Then offer level 2 in one sentence.
+Tell the user their type in one sentence (the command prints it) and give them the path to open. Do not list the evidence; the page reveals it step by step. Then ask which deeper pass they want, and give the cost plainly, in about these words:
 
-## Level 2: light deep pass (about 6 excerpts, a few minutes of quota)
+> Want the reading too? I can read short excerpts of your sessions and add it to the page.
+> - **Light**: 6 excerpts, your reading and the rules you keep repeating. About 50k tokens of your quota.
+> - **Full**: 16 excerpts, also what went wrong and whose it was, and your agents' unanswered questions. About 150k tokens.
+> Almost all of that is me reading; I write about 2k tokens.
+
+If they already asked for a depth, do that one without asking.
+
+## Level 2: light deep pass (6 excerpts, about 50k tokens)
 
 ```bash
 CLI --prepare-deep ./praxos-audit-deep --light
@@ -46,9 +53,9 @@ CLI --deep ./praxos-audit-deep/findings.json --out ./praxos-audit.html
 
 The reading is the point of this level. Follow the recipe in TASK.md: a headline, a short text, the full text, and where you have them one exact quote and one counted number. The build checks quotes and numbers against the excerpts and prints a `reading:` line for anything that does not match. Fix those in `findings.json` and build again.
 
-## Level 3: full deep pass (16 excerpts, on the order of 150k tokens)
+## Level 3: full deep pass (16 excerpts, about 150k tokens)
 
-Same two commands without `--light`, in a second folder (`--prepare-deep ./praxos-audit-deep-full`) so the light pass is kept. Adds what went wrong and whose it was, the agent's unanswered questions, and what slipped. Be even-handed when assigning owners: do not flatter the person and do not blame them by default. If you can run subagents, give each a few excerpts plus TASK.md and merge their lists.
+If the user chose Full, you can skip level 2 and go straight here. Same two commands without `--light`, in a second folder (`--prepare-deep ./praxos-audit-deep-full`) so the light pass is kept. Adds what went wrong and whose it was, the agent's unanswered questions, and what slipped. Be even-handed when assigning owners: do not flatter the person and do not blame them by default. If you can run subagents, give each a few excerpts plus TASK.md and merge their lists.
 
 Say plainly that the "whose it was" share comes from a sample and can move by ten points or more between runs. The page states the range.
 

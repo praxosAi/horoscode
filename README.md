@@ -60,7 +60,7 @@ Routes 1 and 4 install a skill: afterwards, say "run my Horoscode" to your agent
 - Story images to post, sized for Instagram.
 - The evidence behind each habit, and how it moved month by month.
 
-**With a deep pass** (your own agent reads a few short excerpts; it uses some of your quota):
+**With a deep pass** (your own agent reads short excerpts of your sessions; about 50k tokens of your quota for the light pass, about 150k for the full one, almost all of it reading):
 
 - A reading of how you work, quoting you. Every quote is checked against your sessions.
 - The rules you keep repeating, in your own words, ready to paste into `CLAUDE.md` or `AGENTS.md`.
@@ -70,12 +70,12 @@ Just run `horoscode`. At a terminal it asks two things and then does the rest:
 
 ```
 How should it run?
-  1  With your agent   it reads a few short excerpts and writes your reading (uses some of your quota)
+  1  With your agent   it reads short excerpts and writes your reading (50k to 150k tokens of your quota)
   2  Without an agent  counting only, a few seconds, no quota
 
 How deep should it go?
-  1  Light  6 excerpts: your reading and the rules you keep repeating
-  2  Full   16 excerpts: adds what went wrong and whose it was
+  1  Light  6 excerpts: your reading and the rules you repeat. About 50k tokens.
+  2  Full   16 excerpts: adds what went wrong and whose it was. About 150k tokens.
 ```
 
 With an agent, it cuts the excerpts, hands them to Claude Code, Codex or Gemini CLI (whichever you have) without a conversation, waits, builds the page and opens it in your browser. Without one, it counts, builds the page and opens it.

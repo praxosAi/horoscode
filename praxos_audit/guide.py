@@ -77,7 +77,7 @@ def ask(question, options, default=1, input_fn=input, out=print):
 def choose_run(agents, saved_age=None, input_fn=input, out=print):
     """Ask how to run. Returns (mode, agent): mode is quick, light, full or reuse; agent may be None."""
     options = [
-        ("With your agent", "it reads a few short excerpts and writes your reading (uses some of your quota)"),
+        ("With your agent", "it reads short excerpts and writes your reading (50k to 150k tokens of your quota)"),
         ("Without an agent", "counting only, a few seconds, no quota"),
     ]
     if saved_age:
@@ -90,8 +90,8 @@ def choose_run(agents, saved_age=None, input_fn=input, out=print):
     depth = ask(
         "How deep should it go?",
         [
-            ("Light", "6 excerpts: your reading and the rules you keep repeating. A few minutes."),
-            ("Full", "16 excerpts: adds what went wrong and whose it was. About three times the quota."),
+            ("Light", "6 excerpts: your reading and the rules you repeat. About 50k tokens of your quota, a few minutes."),
+            ("Full", "16 excerpts: adds what went wrong and whose it was, and your agents' unanswered questions. About 150k tokens, mostly reading."),
         ],
         default=1,
         input_fn=input_fn,
