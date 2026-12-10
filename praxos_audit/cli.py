@@ -46,7 +46,7 @@ def parse_args(argv=None):
     p.add_argument("--label", help="Custom display label when analyzing raw --jsonl files")
     p.add_argument("--days", type=int, default=30, help="With no source given: audit every session touched in the last N days (default 30)")
     p.add_argument("--tools", nargs="+", choices=TOOLS, help="With no source given: limit discovery to these tools (default: all found)")
-    p.add_argument("--max-sessions", type=int, default=60, help="With no source given: keep the N largest recent sessions (default 60)")
+    p.add_argument("--max-sessions", type=int, default=None, help="With no source given: read at most N recent sessions, shared between agents (default: all of them)")
     p.add_argument("--mode", choices=["quick", "light", "full"], help="quick: count only. light / full: also hand 6 / 16 excerpts to your agent for a reading. Asked at a terminal when left out; quick otherwise")
     p.add_argument("--agent", choices=["auto", *guide.AGENTS, "none"], default="auto", help="Which agent reads the excerpts for --mode light/full (default: the one found; none = write the excerpts and stop)")
     p.add_argument("--agent-timeout", type=int, default=30, metavar="MINUTES", help="Give up on the agent after this long (default 30)")
@@ -109,7 +109,7 @@ def main(argv=None):
         found, n_other = keep_own_sessions(found)
         if n_other:
             print(f"Left out {n_other} sessions recorded under another account (a teammate's, restored here).")
-        found = pick_sessions(found, args.max_sessions)
+        found = pick_sessions(found, args.max_sessions or len(found))
         args.jsonl = [s["path"] for s in found]
         sources = {t: sum(1 for s in found if s["tool"] == t) for t in TOOLS if any(s["tool"] == t for s in found)}
         args.label = args.label or "%d sessions" % len(found)

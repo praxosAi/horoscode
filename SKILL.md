@@ -28,7 +28,7 @@ You are the agent, so never use `--mode light` or `--mode full`: those make the 
 CLI --out ./praxos-audit.html
 ```
 
-With no source given it finds sessions from the last 30 days in every supported agent, leaves out any recorded under another account, and reads the 60 largest. Useful flags: `--days 90`, `--tools claude codex gemini`, `--jsonl <files>`, `--verify-git <repo>`.
+With no source given it finds sessions from the last 30 days in every supported agent, leaves out any recorded under another account, and reads all of them (`--max-sessions N` caps it). Useful flags: `--days 90`, `--tools claude codex gemini`, `--jsonl <files>`, `--verify-git <repo>`.
 
 Tell the user their type in one sentence (the command prints it) and give them the path to open. Do not list the evidence; the page reveals it step by step. Then offer level 2 in one sentence.
 
