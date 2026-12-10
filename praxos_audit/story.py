@@ -19,6 +19,8 @@ HABITS = {  # letter: (habit, its opposite, phrase used in the definition)
     "F": ("Replies fast", "reads first", "replies fast"),
     "D": ("Reads first", "replies fast", "reads before replying"),
 }
+WORDS = {"H": "Horizontal", "V": "Vertical", "B": "Bundler", "S": "Surgical", "A": "Autonomous", "C": "Checkpoint", "F": "Fast-triage", "D": "Deliberate"}
+OPPOSITE = {"H": "V", "V": "H", "B": "S", "S": "B", "A": "C", "C": "A", "F": "D", "D": "F"}
 QUESTIONS = {
     "HV": "How many sessions do you keep going?",
     "BS": "Do you keep adding to a busy session?",
@@ -231,6 +233,7 @@ def _axes(report):
         pct = int(round(a["pct"]))
         out.append({
             "question": QUESTIONS[a["id"]], "habit": habit, "other": other, "pct": pct,
+            "letter": a["letter"], "word": WORDS[a["letter"]], "other_letter": OPPOSITE[a["letter"]], "other_word": WORDS[OPPOSITE[a["letter"]]],
             "firm": "close call" if pct < 60 else "clear lean" if pct < 75 else "no doubt",
             "top": toward[:2] + against[:1], "rest": toward[2:] + against[1:], "plain": None if signals else _plain_signal(a["id"], a["letter"], report),
         })
