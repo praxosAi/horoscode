@@ -18,7 +18,7 @@ Builds one self-contained HTML page from session logs already on this machine.
 > - **Light**: I read 6 and write your reading. About 50k tokens.
 > - **Just count**: your type and the numbers behind it. A few seconds, no quota.
 >
-> **2. Your numbers.** At the end I'll send Praxos your four letters and the counts behind them: nothing you typed, no file or repo names, no dates. Say no if you'd rather keep them here.
+> **2. Your numbers.** At the end I'll send Praxos your four letters, the counts behind them and which agents you use: nothing you typed, no file or repo names. Praxos keeps them with the day they arrive. Say no if you'd rather keep them here.
 
 How to read the answer:
 

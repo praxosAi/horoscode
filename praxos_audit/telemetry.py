@@ -1,9 +1,11 @@
-"""The numbers a person may choose to share, and what a cohort of them is turned into.
+"""The numbers that go to Praxos unless the person says no, and what a cohort of them is turned into.
 
-Nothing here sends anything. `build_numbers` makes the payload the page shows; the page sends it only
-if the person presses the button. `validate_numbers` is the single definition of what is allowed, used
-by the page's builder, by the collection server, and by the cohort builder: numbers and a few fixed
-words, nothing typed by anyone, no paths, no dates finer than a count of days.
+`build_numbers` makes the payload, which is also the block the page shows. `send_numbers` posts it to the
+collection server: the command line calls it at the end of a run that has --send, or when the person at the
+terminal did not opt out in the first question, at most once a day per computer. The page's Send button posts
+the same block for anyone whose run did not. `validate_numbers` is the single definition of what is allowed,
+used by the builder, by `send_numbers`, by the collection server and by the cohort builder: numbers and a few
+fixed words, nothing typed by anyone, no paths, no dates. The server adds the day each one arrives.
 """
 
 import json

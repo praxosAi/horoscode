@@ -1,4 +1,4 @@
-"""Collection endpoint for the numbers people choose to send from their Horoscode page.
+"""Collection endpoint for the numbers a Horoscode run sends (unless the person says no) or its page sends.
 
 A plain WSGI app with no dependencies beyond the praxos-audit package itself, so it can sit behind any
 Python web server (gunicorn, uwsgi, a serverless WSGI adapter).

@@ -211,7 +211,7 @@ class TestSendingNumbers(unittest.TestCase):
         self.assertEqual(set(row), {"day", "payload"})
         self.assertNotIn("fix item", lines[0])
         self.assertTrue(json.load(open(os.path.join(work, "p.json")))["numbers_sent"])
-        self.assertIn("was sent to Praxos when the page was built", open(os.path.join(work, "p.html"), encoding="utf-8").read())
+        self.assertIn("were sent to Praxos the day this page was built", open(os.path.join(work, "p.html"), encoding="utf-8").read())
 
     def test_nothing_is_sent_without_a_question_or_a_flag(self):
         url, store = self._collector()

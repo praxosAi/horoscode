@@ -4,7 +4,7 @@ What kind of builder are you?
 
 Horoscode reads your own coding-agent sessions, on your own machine, and tells you how you work with agents: one of 16 builder types, story images worth posting, who you build well with, and (if you let your agent read a small sample) a reading written in your own words.
 
-Nothing is uploaded. It reads log files that are already on your disk and writes one HTML file.
+It reads log files that are already on your disk and writes one HTML file. Your sessions are not uploaded to Praxos. Your four letters, the counts behind them and which agents you use are, unless you say no when it asks ([Privacy](#privacy)).
 
 Works with **Claude Code, Codex CLI, Gemini CLI, Antigravity and Hermes**. Pi support is written from Pi's documented format and has not been run against a real install yet; reports welcome.
 
@@ -106,13 +106,13 @@ Drop `--light` for the full pass (16 excerpts).
 
 ## Privacy
 
-- Counting makes no network requests. When the run is done, your **numbers block** goes to Praxos unless you say no: your four letters and the counts behind them, with no words you typed, no file or repo names and no dates. You are told this in the first question (at a terminal, add `n` to your answer; through an agent, say no). `--no-send` turns it off, `--send` turns it on without asking; run without a terminal and without either flag, the tool stops and says to ask you. It goes out at most once a day from one computer; the date of the last time is kept in `~/.horoscode/last-sent`. The page shows the exact block under Details.
+- Counting makes no network requests. When the run is done, your **numbers block** goes to Praxos unless you say no: your four letters, the counts behind them and how many sessions you had in each agent, with no words you typed and no file or repo names. Praxos keeps them with the day they arrive. You are told this in the first question (at a terminal, add `n` to your answer; through an agent, say no). `--no-send` turns it off, `--send` turns it on without asking; run without a terminal and without either flag, the tool stops and says to ask you. It goes out at most once a day from one computer; the date of the last time is kept in `~/.horoscode/last-sent`. The page shows the exact block under Details.
 - The page has one more button that you press yourself: posting to X. One option does go online: `--verify-git` asks GitHub, through your own `gh`, which pull requests are open, and shows branch names and titles on your page.
 - The deep pass writes excerpts of your sessions to a local folder, with common credential formats redacted (API keys, tokens, passwords in URLs and in `NAME=value` form), for the agent you already use to read. Redaction is a pattern match and can miss things; names, emails and paths are not removed. Those excerpts go to that agent's model provider, as anything you type to it does. The excerpts are drawn from every agent's sessions, so text from a Codex session can be read by Claude Code, or the other way round; add `--tools claude` (or another name) to keep a run to one agent. Delete `praxos-audit-deep/` when you are done, and do not commit it.
 - When it finds sessions by itself, Claude Code sessions recorded under a different account (a teammate's, restored onto your machine) are left out. Other agents do not record an account, so check with `--tools` or `--jsonl` if you share a machine.
 - Hermes keeps sessions in a database; the tool makes a working copy in a temporary folder and removes it when the run ends.
 - The page uses no name unless you pass `--name`.
-- Under Details there is a block of numbers: your four letters and the counts behind them. No words you typed, no file or repo names, no dates. You can copy it for a teammate to compare. If a Send button is shown, pressing it sends exactly that block and nothing else, after showing you where it goes. `collector/app.py` in this repo is the whole server: it stores the numbers with the day they arrived and no identifier. As with any website, the front door sees your IP address while you connect; it is not stored with your submission.
+- Under Details there is a block of numbers: your four letters, the counts behind them and how many sessions you had in each agent. No words you typed, no file or repo names. You can copy it for a teammate to compare. If a Send button is shown, pressing it sends exactly that block and nothing else, after showing you where it goes. `collector/app.py` in this repo is the whole server: it stores the numbers with the day they arrived and no identifier. As with any website, the front door sees your IP address while you connect; it is not stored with your submission.
 
 ## Helping set the cut-offs
 
