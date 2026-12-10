@@ -329,10 +329,10 @@ def _details(report, level, sampled):
     sess, charts, coh = report.get("session") or {}, report.get("charts") or {}, report.get("cohort") or {}
     excerpts = (sess.get("deep_sample") or {}).get("excerpts")
     if level == 1:
-        privacy = "Counted on this computer. Nothing was uploaded."
+        privacy = "Counted on this computer." + (" Your numbers block (below) was sent to Praxos; nothing else was." if report.get("numbers_sent") else " Nothing was uploaded.")
     else:
         what = f"{excerpts} short excerpts" if excerpts else "parts of your sessions"
-        privacy = f"Counted on this computer. Your own agent read {what}, so those went to its model provider. Praxos received nothing."
+        privacy = f"Counted on this computer. Your own agent read {what}, so those went to its model provider. " + ("Praxos received only your numbers block (below)." if report.get("numbers_sent") else "Praxos received nothing.")
     trend = []
     for row in report.get("letter_trend") or []:
         cells = []
@@ -359,6 +359,7 @@ def _details(report, level, sampled):
             ["Cut-offs set from", _count(coh["cohort_n_engineers"], "person", "people")] if coh.get("cohort_n_engineers") else None,
         ) if x],
         "numbers": report.get("numbers") or report.get("telemetry") or {},
+        "sent": bool(report.get("numbers_sent")),
     }
 
 

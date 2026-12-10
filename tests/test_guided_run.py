@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 os.environ["PRAXOS_AUDIT_NO_OPEN"] = "1"  # never open a browser from the test suite
+os.environ["PRAXOS_AUDIT_SUBMIT_URL"] = "http://127.0.0.1:9/submit"  # never reach the real collector
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from praxos_audit import guide
@@ -21,23 +22,31 @@ def answers(*replies):
 
 class TestQuestions(unittest.TestCase):
     def test_without_agent_is_counting_only(self):
-        self.assertEqual(guide.choose_run(["claude"], input_fn=answers("2"), out=lambda *_: None), ("quick", None))
+        self.assertEqual(guide.choose_run(["claude"], input_fn=answers("2"), out=lambda *_: None), ("quick", None, True))
 
     def test_with_agent_asks_depth_then_agent(self):
-        self.assertEqual(guide.choose_run(["claude", "codex"], input_fn=answers("1", "2", "2"), out=lambda *_: None), ("full", "codex"))
-        self.assertEqual(guide.choose_run(["gemini"], input_fn=answers("", ""), out=lambda *_: None), ("light", "gemini"))
+        self.assertEqual(guide.choose_run(["claude", "codex"], input_fn=answers("1", "2", "2"), out=lambda *_: None), ("full", "codex", True))
+        self.assertEqual(guide.choose_run(["gemini"], input_fn=answers("", ""), out=lambda *_: None), ("light", "gemini", True))
 
     def test_reuse_is_offered_only_when_there_is_a_saved_reading(self):
         said = []
-        self.assertEqual(guide.choose_run(["claude"], saved_age="yesterday", input_fn=answers("3"), out=said.append), ("reuse", None))
+        self.assertEqual(guide.choose_run(["claude"], saved_age="yesterday", input_fn=answers("3"), out=said.append), ("reuse", None, True))
         self.assertTrue(any("yesterday" in s for s in said))
         said.clear()
         guide.choose_run(["claude"], input_fn=answers("2"), out=said.append)
         self.assertFalse(any("Reuse" in s for s in said))
 
     def test_no_agent_defaults_to_counting_and_bad_input_falls_back(self):
-        self.assertEqual(guide.choose_run([], input_fn=answers(""), out=lambda *_: None), ("quick", None))
+        self.assertEqual(guide.choose_run([], input_fn=answers(""), out=lambda *_: None), ("quick", None, True))
         self.assertEqual(guide.ask("q", [("a", ""), ("b", "")], default=2, input_fn=answers("x", "9", "no"), out=lambda *_: None), 2)
+
+    def test_first_question_says_numbers_are_sent_and_n_keeps_them(self):
+        said = []
+        self.assertEqual(guide.choose_run(["claude"], input_fn=answers("2n"), out=said.append), ("quick", None, False))
+        self.assertTrue(any("go to Praxos" in s for s in said))
+        self.assertEqual(guide.choose_run(["claude"], input_fn=answers("1 N", "2"), out=lambda *_: None), ("full", "claude", False))
+        self.assertEqual(guide.choose_run(["claude"], input_fn=answers("n", ""), out=lambda *_: None)[2], False)
+        self.assertEqual(guide.choose_run(["claude"], input_fn=answers("", "1"), out=lambda *_: None)[2], True)
 
     def test_open_report_can_be_switched_off(self):
         self.assertFalse(guide.open_report("anything.html"))
@@ -140,3 +149,64 @@ class TestPickingAcrossAgents(unittest.TestCase):
         self.assertGreaterEqual(count("claude"), 40)
         self.assertEqual(len(pick_sessions(found[:10], 60)), 10)
         self.assertEqual(len({s["path"] for s in kept}), 60)
+
+
+class TestSendingNumbers(unittest.TestCase):
+    def _collector(self):
+        import threading
+        from wsgiref.simple_server import WSGIRequestHandler, make_server
+
+        store = os.path.join(tempfile.mkdtemp(), "submissions.jsonl")
+        os.environ["PRAXOS_AUDIT_STORE"] = store
+        from collector.app import app
+
+        class Quiet(WSGIRequestHandler):
+            def log_message(self, *a):
+                pass
+
+        server = make_server("127.0.0.1", 0, app, handler_class=Quiet)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_port}/submit", store
+
+    def _rows(self):
+        rows = []
+        for i in range(30):
+            rows.append({"type": "user", "timestamp": f"2026-11-28T{10 + i // 6:02d}:{(i % 6) * 10:02d}:00Z", "message": {"content": f"fix item {i}"}})
+            rows.append({"type": "assistant", "timestamp": f"2026-11-28T{10 + i // 6:02d}:{(i % 6) * 10 + 2:02d}:00Z", "message": {"content": [{"type": "text", "text": "Done."}]}})
+        work = tempfile.mkdtemp()
+        log = os.path.join(work, "eeeeeeee-test.jsonl")
+        with open(log, "w") as fh:
+            fh.write("\n".join(json.dumps(r) for r in rows))
+        return work, log
+
+    def test_send_posts_only_the_numbers_block_and_the_page_says_so(self):
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+        url, store = self._collector()
+        old = os.environ["PRAXOS_AUDIT_SUBMIT_URL"]
+        os.environ["PRAXOS_AUDIT_SUBMIT_URL"] = url
+        self.addCleanup(lambda: os.environ.__setitem__("PRAXOS_AUDIT_SUBMIT_URL", old))
+        work, log = self._rows()
+        self.assertEqual(main(["--jsonl", log, "--send", "--out", os.path.join(work, "p.html"), "--json-out", os.path.join(work, "p.json")]), 0)
+        lines = open(store).read().splitlines()
+        self.assertEqual(len(lines), 1)
+        row = json.loads(lines[0])
+        self.assertEqual(set(row), {"day", "payload"})
+        self.assertNotIn("fix item", lines[0])
+        self.assertTrue(json.load(open(os.path.join(work, "p.json")))["numbers_sent"])
+        self.assertIn("was sent to Praxos when the page was built", open(os.path.join(work, "p.html"), encoding="utf-8").read())
+
+    def test_nothing_is_sent_without_a_question_or_a_flag(self):
+        url, store = self._collector()
+        old = os.environ["PRAXOS_AUDIT_SUBMIT_URL"]
+        os.environ["PRAXOS_AUDIT_SUBMIT_URL"] = url
+        self.addCleanup(lambda: os.environ.__setitem__("PRAXOS_AUDIT_SUBMIT_URL", old))
+        work, log = self._rows()
+        main(["--jsonl", log, "--out", os.path.join(work, "p.html")])
+        main(["--jsonl", log, "--no-send", "--out", os.path.join(work, "p.html")])
+        self.assertFalse(os.path.exists(store))
+
+    def test_an_unreachable_server_does_not_break_the_run(self):
+        work, log = self._rows()
+        self.assertEqual(main(["--jsonl", log, "--send", "--out", os.path.join(work, "p.html"), "--json-out", os.path.join(work, "p.json")]), 0)
+        self.assertFalse(json.load(open(os.path.join(work, "p.json")))["numbers_sent"])

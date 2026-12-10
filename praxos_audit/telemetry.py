@@ -49,6 +49,31 @@ def build_numbers(report):
     return payload
 
 
+def submit_url():
+    from .research_catalog import LINKS
+
+    return os.environ.get("PRAXOS_AUDIT_SUBMIT_URL", LINKS.get("submit_url", ""))
+
+
+def send_numbers(payload, url=None, timeout=10):
+    """POST the numbers block (and nothing else) to the collection server. Returns (ok, message)."""
+    import urllib.error
+    import urllib.request
+
+    url = url or submit_url()
+    if not url:
+        return False, "no address to send to"
+    body = json.dumps(validate_numbers(payload)).encode("utf-8")
+    req = urllib.request.Request(url, data=body, method="POST", headers={"Content-Type": "application/json", "User-Agent": f"horoscode/{__version__}"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return 200 <= resp.status < 300, f"status {resp.status}"
+    except urllib.error.HTTPError as e:
+        return False, f"refused ({e.code})"
+    except Exception as e:  # offline, DNS, TLS, timeout: the page still works
+        return False, f"could not reach the server ({type(e).__name__})"
+
+
 def validate_numbers(payload):
     """Raise ValueError unless the payload is exactly the allowed shape. Returns the payload."""
 

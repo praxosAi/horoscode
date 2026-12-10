@@ -74,19 +74,43 @@ def ask(question, options, default=1, input_fn=input, out=print):
     return default
 
 
+SEND_NOTICE = (
+    "When it is done, your four letters and the counts behind them go to Praxos, to help set where each habit tips over.\n"
+    "Nothing you typed, no file or repo names, no dates. To keep them here, add n to your answer (for example 1n)."
+)
+
+
 def choose_run(agents, saved_age=None, input_fn=input, out=print):
-    """Ask how to run. Returns (mode, agent): mode is quick, light, full or reuse; agent may be None."""
+    """Ask how to run. Returns (mode, agent, send).
+
+    mode is quick, light, full or reuse; agent may be None. The first question also says the numbers will be
+    sent at the end; an n with that first answer (or on its own) keeps them here. Sending is the default.
+    """
+    keep = {"here": False}
+
+    def first(prompt=""):
+        raw = input_fn(prompt)
+        stripped = raw.strip()
+        if stripped.lower().endswith("n"):
+            keep["here"] = True
+            stripped = stripped[:-1].strip()
+        return stripped
+
+    out("")
+    out(SEND_NOTICE)
     options = [
         ("With your agent", "it reads short excerpts and writes your reading (50k to 150k tokens of your quota)"),
         ("Without an agent", "counting only, a few seconds, no quota"),
     ]
     if saved_age:
         options.append((f"Reuse the reading from {saved_age}", "no quota"))
-    pick = ask("How should it run?", options, default=1 if agents else 2, input_fn=input_fn, out=out)
+    pick = ask("How should it run?", options, default=1 if agents else 2, input_fn=first, out=out)
+    send = not keep["here"]
+    out("Your numbers stay on this computer." if not send else "Your numbers will be sent at the end.")
     if pick == 2:
-        return "quick", None
+        return "quick", None, send
     if pick == 3:
-        return "reuse", None
+        return "reuse", None, send
     depth = ask(
         "How deep should it go?",
         [
@@ -99,11 +123,11 @@ def choose_run(agents, saved_age=None, input_fn=input, out=print):
     )
     mode = "light" if depth == 1 else "full"
     if not agents:
-        return mode, None
+        return mode, None, send
     if len(agents) == 1:
-        return mode, agents[0]
+        return mode, agents[0], send
     which = ask("Which agent should read them?", [(AGENTS[a][0], "") for a in agents], default=1, input_fn=input_fn, out=out)
-    return mode, agents[which - 1]
+    return mode, agents[which - 1], send
 
 
 def run_agent(agent, deep_dir, timeout_s=1800, out=print):

@@ -50,6 +50,9 @@ def parse_args(argv=None):
     p.add_argument("--mode", choices=["quick", "light", "full"], help="quick: count only. light / full: also hand 6 / 16 excerpts to your agent for a reading. Asked at a terminal when left out; quick otherwise")
     p.add_argument("--agent", choices=["auto", *guide.AGENTS, "none"], default="auto", help="Which agent reads the excerpts for --mode light/full (default: the one found; none = write the excerpts and stop)")
     p.add_argument("--agent-timeout", type=int, default=30, metavar="MINUTES", help="Give up on the agent after this long (default 30)")
+    send = p.add_mutually_exclusive_group()
+    send.add_argument("--send", dest="send", action="store_const", const=True, default=None, help="Send your numbers (four letters and counts, nothing you typed) to Praxos when done. Asked at a terminal; yes unless you say no")
+    send.add_argument("--no-send", dest="send", action="store_const", const=False, help="Keep your numbers on this computer")
     p.add_argument("--no-open", action="store_true", help="Do not open the finished page in the browser")
     p.add_argument("--prepare-deep", metavar="DIR", help="Write a bounded sample of session excerpts plus TASK.md into DIR for your own agent to read")
     p.add_argument("--light", action="store_true", help="With --prepare-deep: 6 excerpts, rules and reading only (about a third of the quota)")
@@ -114,7 +117,7 @@ def main(argv=None):
         sources = {t: sum(1 for s in found if s["tool"] == t) for t in TOOLS if any(s["tool"] == t for s in found)}
         args.label = args.label or "%d sessions" % len(found)
         args.out = args.out or "./praxos-audit.html"
-        print("Reading %d sessions locally (%s). Nothing is uploaded." % (len(found), ", ".join(f"{n} {t}" for t, n in sources.items())))
+        print("Reading %d sessions on this computer (%s)." % (len(found), ", ".join(f"{n} {t}" for t, n in sources.items())))
 
     # How to run: asked at a terminal, otherwise counting only unless --mode says more.
     def _saved():
@@ -130,7 +133,9 @@ def main(argv=None):
         agents = guide.available_agents() if args.agent == "auto" else ([args.agent] if args.agent in guide.AGENTS else [])
         mode = args.mode
         if mode is None and sources and guide.at_a_terminal():
-            mode, agent = guide.choose_run(agents, saved_age=_age(_saved()) if _saved() else None)
+            mode, agent, chosen = guide.choose_run(agents, saved_age=_age(_saved()) if _saved() else None)
+            if args.send is None:
+                args.send = chosen
         elif mode in ("light", "full"):
             agent = agents[0] if agents else None
         if mode == "quick":
@@ -212,6 +217,15 @@ def main(argv=None):
 
         with open(args.numbers_out, "w", encoding="utf-8") as fh:
             json.dump(build_numbers(report), fh, indent=1)
+
+    from .telemetry import build_numbers, send_numbers
+
+    if args.send:
+        ok, why = send_numbers(build_numbers(report))
+        report["numbers_sent"] = ok
+        print("Sent your numbers to Praxos. Thank you." if ok else f"Your numbers were not sent: {why}. The page has a Send button under Details.")
+    elif args.send is None and sources:
+        print("Your numbers stayed on this computer. To share them, add --send, or use the button under Details.")
 
     if args.json_out:
         jdir = os.path.dirname(os.path.abspath(args.json_out))
