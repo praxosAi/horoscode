@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__PAGE_TITLE__</title>
+<style>
+__FONT_FACES__
+/* Themes are the Praxos app's own (themes.json). The page uses a different one per scene. */
+.t-light{--paper:#ffffff;--desk:#f4f5f7;--fill:#e5e8ed;--bubble:#f2f3f7;--ls:#d3d6db;--ink:#101216;--ink2:#555860;--ink3:#62656e;--onink:#ffffff;--cobalt:#1f57cf;--oncobalt:#ffffff;--amber:#8a5a0c;--amberdot:#b86e00;--green:#2f6f55;--red:#cb2c29}
+.t-sky{--paper:#eaf3fc;--desk:#dceaf8;--fill:#c6dcf2;--bubble:#cfe6fb;--ls:#b5cbe0;--ink:#0f1419;--ink2:#4a5560;--ink3:#535e69;--onink:#ffffff;--cobalt:#155da6;--oncobalt:#ffffff;--amber:#8a5a0c;--amberdot:#b86e00;--green:#2b7a4b;--red:#d63c3c}
+.t-cute{--paper:#fcedf3;--desk:#f8dfea;--fill:#ecc3d6;--bubble:#f5d6e4;--ls:#dfadc3;--ink:#3a2232;--ink2:#6b4a5d;--ink3:#7a5a6c;--onink:#fffafc;--cobalt:#4757c9;--oncobalt:#ffffff;--amber:#85560a;--amberdot:#e0961a;--green:#2b7457;--red:#d93a72}
+.t-warm{--paper:#f9f2e6;--desk:#f0e6d5;--fill:#e0d1b9;--bubble:#efe3cd;--ls:#cdbb9c;--ink:#1e1914;--ink2:#5a5146;--ink3:#675e52;--onink:#fffdf8;--cobalt:#2756b5;--oncobalt:#ffffff;--amber:#835407;--amberdot:#b06a00;--green:#2d6a4e;--red:#c2352a}
+.t-midnight{--paper:#17212b;--desk:#1e2c3a;--fill:#2b5278;--bubble:#2b5278;--ls:#36495c;--ink:#f5f8fa;--ink2:#c4d1dd;--ink3:#9db0c2;--onink:#0e1621;--cobalt:#6ab3f3;--oncobalt:#0e1621;--amber:#f2c06a;--amberdot:#e6a43c;--green:#78d3a0;--red:#e8574e}
+.t-ocean{--paper:#25323d;--desk:#2c3a46;--fill:#3a4b59;--bubble:#33434f;--ls:#4f6170;--ink:#eef5f9;--ink2:#bccbd6;--ink3:#a8b9c6;--onink:#1e2a33;--cobalt:#6fd4d9;--oncobalt:#0e2427;--amber:#f3c672;--amberdot:#eaa944;--green:#86dbaf;--red:#f2685f}
+.t-dark{--paper:#22262d;--desk:#2a2f37;--fill:#3a414c;--bubble:#323843;--ls:#4d5562;--ink:#edf0f4;--ink2:#bcc3ce;--ink3:#a7afbb;--onink:#1c1f25;--cobalt:#8db0fb;--oncobalt:#141a2b;--amber:#f2c06a;--amberdot:#e6a43c;--green:#79d0a4;--red:#e8574e}
+.t-calm{--paper:#eef3ec;--desk:#e3eadf;--fill:#ccd8c6;--bubble:#dfe8da;--ls:#b8c5b1;--ink:#1b2420;--ink2:#4c5952;--ink3:#5b6861;--onink:#fbfcfa;--cobalt:#33619a;--oncobalt:#ffffff;--amber:#7c5810;--amberdot:#b17a1a;--green:#2d6a4e;--red:#b4443c}
+.t-fantasy{--paper:#1b1631;--desk:#221c3d;--fill:#342a5c;--bubble:#2c2450;--ls:#463c72;--ink:#f4f0ff;--ink2:#c3b9e8;--ink3:#a99ed5;--onink:#1b1631;--cobalt:#b79cff;--oncobalt:#1b1631;--amber:#f7c65a;--amberdot:#f0b43c;--green:#6fe0b4;--red:#ff5c8a}
+
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:#fff;color:#101216;font:400 18px/28px Plex,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,summary{font:inherit;color:inherit;cursor:pointer}h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}[tabindex="-1"]{outline:0}a{color:inherit;text-underline-offset:4px}
+svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.bar{position:sticky;top:0;z-index:5;height:56px;display:flex;align-items:center;gap:12px;padding:0 24px;background:#fff;border-bottom:1px solid #e4e5e7;font-size:15px;color:#101216}
+.bar b{font-weight:600;margin-right:auto}.bar b span{font-weight:400;color:#555860}.bar .go{height:2px;position:absolute;left:0;bottom:-1px;background:#101216;width:0}
+.btn{text-decoration:none;border:1px solid var(--ink);background:var(--ink);color:var(--onink);border-radius:8px;padding:8px 16px;font-weight:500;font-size:15px;line-height:22px}.btn.s{background:transparent;color:var(--ink);border-color:var(--ls)}
+.s{background:var(--paper);color:var(--ink)}
+section.s{padding:clamp(56px,9vh,112px) clamp(20px,5vw,80px)}
+.in{max-width:1240px;margin:0 auto;width:100%}
+.full{min-height:calc(100vh - 56px);display:flex;align-items:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
+h1{font:700 clamp(48px,6.4vw,96px)/1.04 Plex;letter-spacing:-.02em;text-wrap:balance}
+h2{font:700 clamp(34px,4.2vw,60px)/1.1 Plex;letter-spacing:-.015em;text-wrap:balance}
+h3{font:600 22px/28px Plex}
+.num{font:700 clamp(96px,min(17vw,32vh),260px)/1 Plex;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num.w{font-size:clamp(80px,min(12.5vw,28vh),190px);margin-bottom:.14em}
+.lead{font:600 clamp(20px,2vw,28px)/1.35 Plex}.sub{font-size:clamp(17px,1.4vw,20px);line-height:1.5;color:var(--ink2);max-width:34em}
+.col{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+/* things arrive once, when their scene scrolls into view */
+.js .r{opacity:0;transform:translateY(14px);transition:opacity .38s ease-out,transform .38s ease-out;transition-delay:calc(var(--i,0)*1ms)}
+.js .on .r{opacity:1;transform:none}
+.ticks li{display:flex;gap:10px;align-items:center;color:var(--ink2);padding:3px 0}.ticks svg{color:var(--green);stroke-width:2}.ticks{border-left:1px solid var(--ls);padding-left:16px}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:min(600px,calc(100vh - 170px));margin:0 auto}
+.types figure{margin:0;border:1px solid var(--ls);border-radius:12px;position:relative;overflow:hidden;aspect-ratio:1}
+.types img,.art{mix-blend-mode:multiply;display:block}.types img{width:100%;height:100%;object-fit:cover}
+.map button{padding:0 0 34px;border:1px solid var(--ls);border-radius:12px;background:transparent;position:relative;overflow:hidden;transition:background-color .15s,border-color .15s;min-width:0}.map img{aspect-ratio:1;height:auto;transition:transform .2s ease-out}.map button>b{position:absolute;left:4px;right:4px;bottom:4px;height:30px;display:grid;place-items:center;font-size:12px;line-height:14px;font-weight:500;color:var(--ink2)}.map button:hover,.map button:focus-visible{background:#fff;border-color:var(--ink)}.map button:hover img{transform:scale(1.1)}.map button:hover>b{color:var(--ink)}
+.map .hit{background:#fff;border-color:var(--ink)}.map .hit>b{color:var(--ink);font-weight:600}.map [aria-pressed=true]{background:#fff;border-color:var(--cobalt);box-shadow:inset 0 0 0 2px var(--cobalt)}.map [aria-pressed=true]>b{color:var(--cobalt);font-weight:600}
+.who{display:grid;width:100%;align-items:center}.who>div{grid-area:1/1;transition:opacity .22s ease-out,transform .22s ease-out}.who .off{opacity:0;transform:translateY(10px);visibility:hidden;transition:opacity .15s,visibility 0s .15s}.who .top{display:flex;gap:20px;align-items:center}.who .top img{width:min(200px,24vh);aspect-ratio:1;object-fit:cover}.who h2{font-size:clamp(30px,3.4vw,48px)}.same{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 20px;font-size:16px;line-height:24px;width:100%}.same b{font-weight:600}.same svg{color:var(--green);stroke-width:2.4}.same span{color:var(--ink2)}
+.tag{position:absolute;left:6px;top:6px;border-radius:999px;padding:1px 9px;font-size:12px;line-height:18px;font-weight:600;background:var(--ink);color:var(--onink)}.tag.you{background:var(--cobalt);color:var(--oncobalt)}
+.map{max-width:min(640px,calc(100vh - 256px))}
+.talk{display:flex;flex-direction:column;gap:14px;width:100%}.me{align-self:flex-end;background:var(--bubble);border-radius:20px;padding:14px 22px;max-width:92%}.me.c{background:var(--cobalt);width:60%;padding:28px 30px;border-radius:28px}.me.c i{display:block;height:16px;border-radius:8px;background:var(--oncobalt)}
+.sk{display:block;height:12px;border-radius:6px;background:var(--ink3);opacity:1}
+.two>.col>.talk{gap:min(22px,2.2vh)}.two>.col>.talk .sk{height:20px;border-radius:10px}
+.wall{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;max-height:390px;overflow:hidden}.wall span{background:var(--bubble);border-radius:18px;padding:6px 18px;font-size:20px}
+.words{display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--ink2)}.words b{color:var(--ink);font-weight:600}
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:clamp(3px,.6vw,10px);height:min(36vh,340px);align-items:end;margin-top:32px}
+.hours div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;line-height:20px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.hours i{display:block;background:var(--ls);border-radius:6px 6px 2px 2px;min-height:4px;height:calc(var(--h)*1%);transform-origin:bottom}.js .hours i{transform:scaleY(0);transition:transform .4s ease-out;transition-delay:calc(var(--i)*25ms)}.js .on .hours i{transform:none}
+.hours .pk i{background:var(--cobalt)}.hours .pk{color:var(--ink);font-weight:600}.hours u{text-decoration:none;visibility:hidden}.hours div:hover u,.hours .pk u{visibility:visible}
+.row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 48px}
+.opts{display:flex;gap:12px;margin-top:12px}.opts button{min-width:104px;height:88px;padding:0 16px;border-radius:12px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:700 40px/1 Plex}.opts button:hover{background:var(--ink);color:var(--onink)}
+.sess{display:grid;gap:8px;width:100%}.sess li{display:flex;align-items:center;gap:12px;border:1px solid var(--ls);background:var(--desk);border-radius:8px;padding:0 16px;height:min(44px,5vh);font:400 15px/1 PlexMono}.sess li::after{content:"";width:8px;height:8px;border-radius:9px;background:var(--cobalt);margin-left:auto}.sess.q li{border-style:dashed;background:none}.sess.q li::after{display:none}
+.waf{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(5px,.6vw,9px);width:100%;max-width:min(460px,54vh)}.waf i{aspect-ratio:1;border-radius:30%}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;color:var(--ink2);margin-top:20px}.key i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px}.key b{color:var(--ink);font-weight:600}
+.split{display:grid;gap:18px;width:100%}.sp>div{display:flex;justify-content:space-between;font-size:20px}.sp b{font-weight:400}.sp .u b{font-weight:700}.split span{display:block;height:16px;border-radius:8px;background:var(--fill);margin-top:6px}.split span i{display:block;height:100%;border-radius:8px;background:var(--ink);transform-origin:left}.js .split i{transform:scaleX(0);transition:transform .4s ease-out .3s}.js .on .split i{transform:none}.split .u+span i{background:var(--amberdot)}
+/* pinned scene: scroll asks the question, then answers it */
+.pin>div{width:100%;display:grid;align-items:center}.pin>div>*{grid-area:1/1;transition:opacity .28s ease-out,transform .28s ease-out}
+.pin .a{opacity:0;transform:translateY(16px);pointer-events:none}.pin.go .a{opacity:1;transform:none;pointer-events:auto}.pin.go .q{opacity:0;transform:translateY(-16px)}.pin .q h1{max-width:12em;margin:0 auto;text-align:center}
+.hero-art{height:min(68vh,680px);max-width:100%;object-fit:contain;margin:0 auto}
+.sum{display:flex;flex-wrap:wrap;gap:8px}.sum button{background:none;border:1px solid var(--ls);border-radius:999px;padding:5px 16px;font-size:16px;line-height:24px;font-weight:500;color:inherit}.sum button:hover{background:var(--fill)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:8px;width:100%}.facts b{display:block;font-weight:600}.facts p{font-size:17px;line-height:26px;color:var(--ink2)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px}
+.hab{background:var(--paper);color:var(--ink);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:6px}.hab small{font-size:15px;line-height:20px;color:var(--ink2);min-height:40px}.hab h3{font:700 28px/34px Plex}
+.ends{display:flex;justify-content:space-between;font-size:13px;line-height:18px;color:var(--ink2);margin-top:12px}.ends b{color:var(--ink);font-weight:600}
+.pull li{padding:2px 0;font-size:15px;line-height:19px;color:var(--ink)}.pull li{min-height:61px;display:flex;flex-direction:column;justify-content:flex-end}
+.pull span{display:block;height:16px;margin-top:5px;position:relative;background:linear-gradient(var(--ink3),var(--ink3)) center/2px 100% no-repeat,var(--desk);border-radius:4px}.pull i{position:absolute;top:0;height:16px;border-radius:4px 0 0 4px;background:#b86e00;right:calc(50% + 1px);width:calc(var(--p)*1%);min-width:5px;transform-origin:right}.pull .w i{background:#1f57cf;border-radius:0 4px 4px 0;right:auto;left:calc(50% + 1px);transform-origin:left}.js .pull i{transform:scaleX(0);transition:transform .4s ease-out .4s}.js .on .pull i{transform:none}
+.lg{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;font-size:16px;line-height:24px;color:var(--ink2);margin-top:12px}.lg i{display:inline-block;width:28px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px}.lg .btn{margin-left:auto}.lg .to{background:#1f57cf}.lg .off{background:#b86e00}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease-out}.fold>ul{overflow:hidden;min-height:0;visibility:hidden;opacity:0;transition:opacity .28s ease-out,visibility 0s .28s}.all .fold{grid-template-rows:1fr}.all .fold>ul{visibility:visible;opacity:1;transition:opacity .28s ease-out}
+.big{height:28px;border-radius:14px;background:var(--fill);position:relative;overflow:hidden;margin-top:8px}.big i{display:block;height:100%;background:var(--hc);border-radius:14px;transform-origin:left}.js .big i{transform:scaleX(0);transition:transform .4s ease-out .3s}.js .on .big i{transform:none}.big u{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--paper)}.hab .ends{margin:0 0 8px;font-size:15px;line-height:22px}.plain{font-size:16px;line-height:22px}.hab{--hc:#1f57cf}#s-why .four{margin-top:16px}#s-why h2{font-size:clamp(30px,3.4vw,48px)}
+.acc{display:flex;gap:12px;height:min(560px,calc(100vh - 210px));margin-top:24px;container-type:inline-size;width:100%}
+.pn{flex:1 1 0;min-width:0;background:var(--paper);color:var(--ink);border-radius:12px;position:relative;overflow:hidden;transition:flex-grow .36s cubic-bezier(.3,.7,.2,1)}.pn.cur{flex-grow:8}
+.tab{position:absolute;inset:0;border:0;background:none;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;padding:24px 0;transition:opacity .2s}.tab span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 20px/28px Plex;white-space:nowrap}.tab:hover{background:var(--fill)}.tab:focus-visible{outline-offset:-4px}.pn.cur .tab{opacity:0;visibility:hidden}
+.body{position:absolute;left:0;top:0;bottom:0;width:calc((100cqw - 12px*(var(--n) - 1))*8/(7 + var(--n)));padding:clamp(24px,2.6vw,40px);display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(20px,2.6vw,40px);opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .12s}.pn.cur .body{opacity:1;visibility:visible;transition:opacity .25s ease-out .16s}
+.body>.col{gap:14px}.body small{font-size:15px;line-height:22px;font-weight:500;color:var(--ink2)}.body h3{font:700 clamp(26px,2.5vw,38px)/1.14 Plex;letter-spacing:-.01em;text-wrap:balance}.body p{color:var(--ink2)}.body .btn{margin-top:auto}
+.side{display:grid;min-height:0}.side>div{grid-area:1/1;min-height:0;transition:opacity .26s ease-out,transform .26s ease-out,visibility 0s}.vis{display:flex;flex-direction:column;justify-content:center;gap:14px}.vis img{width:124%;margin:0 -12%;max-height:100%;object-fit:contain}.vis .me{font-size:clamp(20px,1.9vw,26px);line-height:1.35;font-weight:500;max-width:100%}.vis .num{font-size:clamp(56px,7.2vw,112px)}.vis.portrait{overflow:hidden}.vis .num.long{font-size:clamp(44px,4.6vw,72px)}
+.long{opacity:0;transform:translateY(16px);visibility:hidden;overflow:auto;align-self:center;max-height:100%;font-size:16px;line-height:24px}.long p+p{margin-top:12px}.more .long{opacity:1;transform:none;visibility:visible}.more .vis{opacity:0;transform:translateY(-16px);visibility:hidden}
+.share{display:grid;grid-template-columns:min(320px,calc((100vh - 130px)*.5625)) minmax(0,1fr);gap:56px;align-items:center}.share canvas{width:100%;display:block;border-radius:12px;border:1px solid var(--ls)}
+.pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;max-width:min(620px,calc((100vh - 330px)*1.4 + 48px));width:100%}.pick button{border:0;background:none;padding:0;border-radius:12px}.pick [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.gap{margin-top:14px}.small{font-size:16px}.prompt{border:1px solid var(--ls);background:var(--desk);border-radius:12px;padding:14px 20px;font:400 18px/26px PlexMono}.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}.tip{background:var(--paper);color:var(--ink);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:10px}.tip p{font-size:16px;line-height:25px;color:var(--ink2)}.tip p b{color:var(--ink);font-weight:600}.tips.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.tips.n1{grid-template-columns:minmax(0,620px)}
+#details{position:fixed;inset:0 0 0 auto;margin:0;width:min(560px,100vw);max-width:none;height:100dvh;max-height:none;border:0;border-left:1px solid #e4e5e7;padding:24px 28px 48px;overflow:auto;background:#fff;color:#101216;font-size:16px;line-height:25px}#details::backdrop{background:rgba(16,18,22,.32)}
+#details section{border-top:1px solid #e4e5e7;padding:18px 0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}#details h2{font:700 28px/34px Plex}#details h3,#details summary{font:600 18px/24px Plex}#details p{color:#555860}.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.rules,.kv{width:100%}.rules li{padding:8px 0}.rules b{display:block;font-weight:500;overflow-wrap:anywhere}.rules span,.kv span{color:#555860}.kv li{display:flex;justify-content:space-between;gap:16px;padding:4px 0}.kv b{font-weight:600}
+.wide{overflow-x:auto;width:100%}#details pre.block{width:100%;background:#f4f5f7;border-radius:8px;padding:12px;font:13px/1.5 PlexMono;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;margin:0}.mono{font-family:PlexMono}#details table{border-collapse:collapse;font-size:14px;line-height:20px;white-space:nowrap}#details th{font-weight:500;color:#555860;text-align:left}#details th,#details td{padding:6px 14px 6px 0;border-bottom:1px solid #e4e5e7}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#101216;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;line-height:22px;width:max-content;max-width:90vw;z-index:9}
+/* computer: one scene fills the window, and one scroll moves one scene */
+#dots{display:none}
+@media(min-width:761px){
+ html,body{height:100%;overflow:hidden}#m{position:fixed;inset:56px 0 0}
+ #m>section{position:absolute;inset:0;min-height:0;display:flex;overflow:hidden auto;padding:clamp(20px,4vh,56px) clamp(28px,5vw,80px);opacity:0;visibility:hidden;transition:opacity .28s ease-out,visibility 0s .28s}#m>section>*{margin-block:auto}
+ #m>section.cur{opacity:1;visibility:visible;z-index:1;transition:opacity .28s ease-out}
+ #m>section>div{transition:transform .32s ease-out;transform:translateY(28px)}#m.up>section>div{transform:translateY(-28px)}#m>section.cur>div{transform:none}
+ #dots{display:flex;flex-direction:column;position:fixed;right:8px;top:calc(50% + 28px);transform:translateY(-50%);z-index:4}#dots button{border:0;background:none;width:24px;height:22px;display:grid;place-items:center;padding:0;color:var(--ink);position:relative}#dots button::before{content:"";width:7px;height:7px;border-radius:9px;background:currentColor;opacity:.35}#dots [aria-current=true]::before{opacity:1;height:18px}
+ #dots span{position:absolute;right:26px;background:#101216;color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;line-height:18px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}#dots button:hover span,#dots button:focus-visible span{opacity:1}
+ .types.map{margin-right:0}
+ @media(max-height:700px){.hab{padding:14px 18px}.hab small{display:none}}
+}
+/* phone: the first part becomes a story you tap through */
+#story{display:none}
+@media(max-width:760px){
+ .desk{display:none!important}#story{display:block;position:relative;height:calc(100svh - 56px);container-type:size;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+ #story canvas{position:absolute;left:50%;top:50%;width:max(100cqw,56.25cqh);aspect-ratio:9/16;translate:-50% -50%}
+ @container (max-aspect-ratio:9/16){#story canvas{width:100cqw}}
+ .bars{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:4px}.bars i{flex:1;height:3px;border-radius:3px;background:var(--ink);opacity:.22}.bars i.d{opacity:1}
+ #ask{position:absolute;left:24px;right:24px;top:56%;display:flex;gap:12px}#ask button{flex:1;height:88px;border-radius:12px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:700 36px/1 Plex}
+ #story{background:var(--paper)}#story>button{position:absolute;top:24px;bottom:84px;border:0;background:none;width:32%;left:0}#story>button.n{left:32%;width:68%}
+ .hint{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:15px;color:var(--ink2);pointer-events:none}
+ #story>#see{bottom:20px;left:24px;right:24px;top:auto;width:auto;height:48px;background:var(--ink);color:var(--onink);border-radius:12px;font-weight:600}
+ .bar{padding:0 12px;gap:8px}.hero-art{height:auto;max-height:50vh}.prompt{font-size:16px}
+ .two,.share{grid-template-columns:minmax(0,1fr)}.four,.tips,.tips.n2{grid-template-columns:minmax(0,1fr)}.acc{display:grid;height:auto;container-type:normal}.tab{display:none}.body{position:static;width:auto;grid-template-columns:minmax(0,1fr);opacity:1;visibility:visible}.vis img{width:100%;margin:0}.long{align-self:start}.hab small,.pull li{min-height:0}.lg .btn{margin:8px 0 0}.pick{max-width:none}.who{scroll-margin-top:72px}
+ .map{max-width:none}.map button>b{font-size:11px}.types{gap:6px}.share canvas#big{max-width:260px;margin:auto}
+}
+@media(min-width:761px) and (max-width:1080px){.four{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js *,.js .r{transition:none!important}.js .r,.js .hours i,.js .split i,.js .pull i,.js .big i{opacity:1;transform:none}#m>section,#m>section>div,.pn,.body,.side>div,.fold,.who>div{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar"><svg width="28" height="28" viewBox="0 0 240 240" stroke="none" aria-hidden="true"><rect width="240" height="240" rx="60" fill="#101216"/><path id="mark" transform="translate(120 120) scale(.75) translate(-122 -127)" fill="#fff" fill-rule="evenodd" d="M134.471 39.08C145.191 39.56 155.191 41.64 164.471 45.32C173.751 49 181.191 54.28 186.791 61.16C192.391 68.04 195.191 76.12 195.191 85.4C195.191 102.36 188.551 114.44 175.271 121.64C162.151 128.84 146.791 132.84 129.191 133.64C125.671 133.8 120.151 133.88 112.631 133.88H101.591V191C101.591 197.88 103.351 202.6 106.871 205.16C110.391 207.72 115.431 209 121.991 209H125.351C126.471 209 127.031 209.96 127.031 211.88C127.031 213.96 126.471 215 125.351 215H50.4713C49.3513 215 48.7913 213.96 48.7913 211.88C48.7913 209.96 49.3513 209 50.4713 209H53.8313C60.0713 209 65.0313 207.72 68.7112 205.16C72.3913 202.6 74.2313 197.88 74.2313 191V63.08C74.2313 56.36 72.3913 51.72 68.7112 49.16C65.1913 46.44 60.2313 45.08 53.8313 45.08H50.4713C49.3513 45.08 48.7913 44.12 48.7913 42.2C48.7913 40.12 49.3513 39.08 50.4713 39.08L108.071 38.84C123.431 38.84 132.231 38.92 134.471 39.08ZM119.831 126.92C136.471 126.6 148.151 122.68 154.871 115.16C161.591 107.64 164.951 97.4 164.951 84.44C164.951 74.52 162.391 66.68 157.271 60.92C152.151 55.16 146.231 51.24 139.511 49.16C132.951 46.92 126.951 45.8 121.511 45.8C115.751 45.8 110.951 46.84 107.111 48.92C103.431 51 101.591 55.08 101.591 61.16V127.16H108.311C114.071 127.16 117.911 127.08 119.831 126.92Z"/></svg><b>__PRODUCT__ <span>__BYLINE__</span></b><button class="btn s t-light" id="info">Details</button><button class="btn t-light" id="jump">Share</button><i class="go" id="go"></i></header>
+<div id="story" role="group" aria-label="Your recap"><canvas id="cv" width="1080" height="1920" role="img"></canvas><div class="bars" id="bars" aria-hidden="true"></div><button id="zl" aria-label="Back"></button><button id="zr" class="n" aria-label="Next"></button><div id="ask" hidden></div><p class="hint" id="hint">Tap for next</p><button id="see" hidden>See why</button></div>
+<main id="m"></main>
+<nav id="dots" aria-label="Sections"></nav>
+<dialog id="details" class="t-light" aria-label="Details"></dialog>
+<div id="toast" role="status" hidden></div>
+<script id="story-data" type="application/json">__STORY_JSON__</script>
+<script id="types-data" type="application/json">__TYPES_JSON__</script>
+<script id="art-data" type="application/json">__ART_JSON__</script>
+<script>
+(function () {
+'use strict';
+document.documentElement.classList.add('js');
+const $ = id => document.getElementById(id), read = id => JSON.parse($(id).textContent);
+const S = read('story-data'), TYPES = read('types-data'), ART = read('art-data');
+const typeOf = id => TYPES.find(t => t.id === id), ME = typeOf(S.id);
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const nf = n => Number(n).toLocaleString('en-US'), hh = h => String(h).padStart(2, '0'), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+// every piece of text from the data goes through esc(): some of it was written by an agent or typed in a session
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const curly = s => '“' + s + '”', aType = (S.article ? S.article + ' ' : '');
+const late = ms => `style="--i:${ms}"`;
+const ICON = {
+  tick: '<path d="M20 6 9 17l-5-5"/>', term: '<path d="m4 17 6-5-6-5M12 19h8"/>',
+  open_asks: '<path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 12l3 3 5-6"/>', repeated_rules: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  cold_threads: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>', blind_parallel: '<path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9"/>',
+  compactions: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>', cold_returns: '<path d="M5 12h14M12 5l7 7-7 7"/>'
+};
+const icon = (name, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ICON[name] || ICON.cold_returns}</svg>`;
+const sample = text => (S.asks || S.verdict || {}).sampled ? 'In the parts your agent read, ' + text.charAt(0).toLowerCase() + text.slice(1) : text;
+const rowsFor = n => n > 12 ? { shown: 11, more: n - 11 } : { shown: n, more: 0 };
+const LINES = [86, 78, 83, 64, 88, 75, 82, 79, 56];
+
+/* ---------------------------------------------------------------- scenes (computer, and the lower part of the phone page) */
+const splitBars = () => `<div class="split">${S.verdict.split.map(q => `<div class="sp"><div class="${q.me ? 'u' : ''}"><b>${esc(q.label)}</b><b>${q.pct}%</b></div><span><i style="width:${q.pct}%"></i></span></div>`).join('')}</div>`;
+const signals = list => `<ul class="pull">${list.map(f => `<li class="${f.toward ? 'w' : ''}">${esc(f.text)}<span><i style="--p:${f.len}"></i></span></li>`).join('')}</ul>`;
+const tile = t => {
+  const tag = t.id === S.id ? '<span class="tag you">You</span>' : t.id === S.best.id ? '<span class="tag">Best</span>' : t.id === S.clash.id ? '<span class="tag">Clash</span>' : '';
+  return `<button class="${tag ? 'hit' : ''}" data-t="${t.id}" aria-pressed="false"><img src="${ART.small[t.id]}" alt="">${tag}<b>${esc(t.name)}</b></button>`;
+};
+function visual(v) {
+  if (v.kind === 'quote') return `<div class="talk">${['82', '70', '44'].map(w => `<span class="sk" style="width:${w}%"></span>`).join('')}${v.lines.map(q => `<div class="me">${esc(curly(q))}</div>`).join('')}</div>`;
+  if (v.kind === 'number') return `<div class="num ${v.value.length > 6 ? 'long' : ''}">${esc(v.value)}</div><p>${esc(v.label)}</p>`;
+  if (v.kind === 'split') return splitBars();
+  return `<img class="art" src="${ART.ink}" alt="">`;
+}
+const PANEL_THEMES = ['sky', 'cute', 'calm', 'warm', 'fantasy'];
+const SCENES = {
+  start: () => ['light', 'desk', `<div class="in two"><div class="col"><h1 class="r">${S.name ? esc(S.name) + ', this' : 'This'} is how you build</h1><ul class="ticks">${[`Read ${nf(S.prompts)} prompts`, `Read ${nf(S.replies)} agent replies`, `Covered ${nf(S.days)} active day${S.days === 1 ? '' : 's'}`].map((t, i) => `<li class="r" ${late(400 + i * 350)}>${icon('tick', 20)}${t}</li>`).join('')}</ul><p class="lead r" ${late(1500)}>There are 16 types of builder. Scroll to find yours.</p></div><div class="types" aria-hidden="true">${TYPES.map((t, i) => `<figure class="r" ${late(i * 45)}><img src="${ART.small[t.id]}" alt=""></figure>`).join('')}</div></div>`],
+  prompts: () => {
+    const n = S.ratio || 0;
+    const left = `<div><p class="lead r">You sent</p><div class="num ${S.prompts > 999 ? 'w' : ''} r" data-n="${S.prompts}">${nf(S.prompts)}</div><p class="lead r" ${late(500)}>prompt${S.prompts === 1 ? '' : 's'} in ${nf(S.days)} active day${S.days === 1 ? '' : 's'}</p></div>`;
+    const right = n ? `<div class="col"><div class="talk"><div class="me c r" ${late(500)}><i></i></div>${Array.from({ length: n }, (_, i) => `<span class="sk r" style="--i:${800 + i * 110};width:${LINES[i % 9]}%"></span>`).join('')}</div><p class="sub r" ${late(900 + n * 110)}>For every line you wrote, your agents wrote about ${n}.</p></div>` : '';
+    return ['sky', 'desk', `<div class="in ${n ? 'two' : ''}">${left}${right}</div>`];
+  },
+  word: () => {
+    const w = S.word;
+    if (w.word) return ['cute', 'desk', `<div class="in two"><div class="col"><p class="lead r">You have a favourite word</p><div class="num w r" ${late(400)}>${esc(curly(w.word))}</div><p class="sub r" ${late(700)}>It is in ${nf(w.count)} of your ${nf(S.prompts)} prompts.${w.others.length ? ' You also like these:' : ''}</p><div class="words r" ${late(900)}>${w.others.map(q => `<span><b>${esc(q[0])}</b> ${nf(q[1])}</span>`).join('')}</div></div><div class="wall" aria-hidden="true">${Array.from({ length: Math.min(84, w.count) }, (_, i) => `<span class="r" ${late(700 + i * 16)}>${esc(w.word)}</span>`).join('')}</div></div>`];
+    return ['cute', 'desk', `<div class="in two"><div><p class="lead r">${w.title.you}</p><div class="num r" ${late(300)}>${nf(w.chars)}</div><p class="sub r" ${late(600)}>characters in your typical prompt</p></div><div class="talk">${S.quote ? `<div class="me lead r" ${late(900)}>${esc(curly(S.quote))}</div>` : ''}</div></div>`];
+  },
+  hours: () => {
+    const h = S.hours, top = Math.max(...h.bars);
+    return [h.theme, 'desk', `<div class="in"><div class="row"><div><p class="lead r">${h.title.you}</p><div class="num w r" ${late(300)}>${hh(h.peak)}:00</div></div><p class="sub r" ${late(700)}>Your busiest hour. ${h.night}% of your prompts came between 22:00 and 05:00.</p></div><div class="hours" role="img" aria-label="Prompts by hour, busiest at ${hh(h.peak)}:00">${h.bars.map((v, i) => `<div class="${i === h.peak ? 'pk' : ''}" style="--i:${i}"><u>${nf(v)}</u><i style="--h:${v / top * 78}"></i>${hh(i)}</div>`).join('')}</div></div>`];
+  },
+  guess: () => ['ocean', 'desk', `<div class="in two"><div class="col" id="gq"><p class="lead r">Take a guess</p><h2 class="r">What is the most sessions you used in one hour?</h2><div class="opts r" ${late(300)}>${S.guess.options.map(o => `<button data-guess="${o}">${o}</button>`).join('')}</div></div><ul class="sess q" id="gl" aria-hidden="true">${'<li>?</li>'.repeat(5)}</ul></div>`],
+  asks: () => {
+    const a = S.asks, cells = a.squares.flatMap(q => Array(q[1]).fill(q[2]));
+    return ['dark', 'desk', `<div class="in two"><div class="col"><h2 class="r">${sample(`Your agents asked you ${nf(a.total)} questions`)}</h2><p class="lead r" ${late(500)}>You answered ${a.answered}% of them straight away and left ${a.unanswered}% on read.</p></div><div><div class="waf" role="img" aria-label="${a.squares.map(q => q[0] + ' ' + q[1] + '%').join(', ')}">${cells.map((c, i) => `<i class="r" style="--i:${300 + i * 9};background:var(--${c})"></i>`).join('')}</div><div class="key">${a.squares.filter(q => q[1]).map(q => `<span><i style="background:var(--${q[2]})"></i>${q[0]} <b>${q[1]}%</b></span>`).join('')}</div></div></div>`];
+  },
+  verdict: () => {
+    const v = S.verdict;
+    return ['warm', 'desk pin', `<div><div class="q"><h1>When something went wrong, was it you?</h1></div><div class="a in two"><div><p class="lead">${v.title}</p><div class="num">${v.not_me}%</div><p class="lead">was not on you</p><p class="sub gap">${nf(v.found)} moments, each judged by an agent${v.margin ? `. It is a sample, so give or take ${v.margin} points` : ''}.</p></div>${splitBars()}</div></div>`];
+  },
+  type: () => ['light', 'desk pin', `<div><div class="q"><h1>So${S.name ? ', ' + esc(S.name) + '. You' : ', you'} are ${S.article || ''}…</h1></div><div class="a in two"><img class="art hero-art" src="${ART.bust[S.id]}" alt="Portrait of ${esc(S.type)}"><div class="col"><h1>${esc(S.type)}</h1><p class="lead">${esc(S.def)}</p>${S.low_sample ? '<p class="sub">Based on very few prompts, so treat this as a first guess.</p>' : ''}<div class="sum">${S.axes.map(q => `<button data-go="why">${q.habit}</button>`).join('')}</div><div class="facts"><div><b>What you are good at</b><p>${esc(S.good_at)}</p></div>${S.next_door ? `<div><b>Who lives next door</b><p>${esc(S.next_door)}</p></div>` : ''}</div></div></div></div>`],
+  why: () => {
+    const any = S.axes.some(q => q.top.length), more = S.axes.some(q => q.rest.length);
+    return ['calm', '', `<div class="in"><h2 class="r">Why ${esc(S.type)}? Four habits decide it</h2><div class="lg r">${any ? '<span><i class="to"></i>pulls you towards the habit</span><span><i class="off"></i>pulls the other way</span>' : '<span>The bars show how clear each habit is in your sessions.</span>'}${more ? '<button class="btn s" id="allb" aria-expanded="false">Show all signals</button>' : ''}</div><div class="four">${S.axes.map((q, i) => `<article class="hab t-light r" ${late(i * 150)}><small>${q.question}</small><h3>${q.habit}</h3><div class="big"><i style="width:${q.pct}%"></i><u></u></div><div class="ends"><b>${q.pct}% · ${q.firm}</b><span>${q.other}</span></div>${q.top.length ? signals(q.top) : q.plain ? `<p class="plain">${esc(q.plain)}</p>` : ''}${q.rest.length ? `<div class="fold">${signals(q.rest)}</div>` : ''}</article>`).join('')}</div></div>`];
+  },
+  match: () => ['sky', 'full', `<div class="in two"><div class="who" id="who"><div class="col" id="w0"><p class="lead r">You build best with</p><h2 class="r">${esc(S.best.name)}</h2><p class="sub r">${esc(S.best.line.you)}</p><p class="lead gap r">You clash with</p><h2 class="r">${esc(S.clash.name)}</h2><p class="sub r">${esc(S.clash.line.you)}</p><p class="sub small gap r">Pick any type to see how you would work together.</p></div><div class="col off" id="w1" aria-live="polite"></div></div><div class="types map" id="map">${TYPES.map(tile).join('')}</div></div>`],
+  reading: () => ['light', '', `<div class="in"><h2 class="r">Your reading</h2><div class="acc" id="acc" style="--n:${S.reading.length}">${S.reading.map((q, i) => `<article class="pn t-${PANEL_THEMES[i]}"><button class="tab" data-panel="${i}"><span>${esc(q.title)}</span></button><div class="body"><div class="col">${q.headline === q.title ? '' : `<small>${esc(q.title)}</small>`}<h3>${esc(q.headline)}</h3><p>${esc(q.short)}</p><button class="btn s" data-more aria-expanded="false">Read more</button></div><div class="side"><div class="vis ${q.visual.kind}">${q.visual.kind === 'portrait' && PANEL_THEMES[i] === 'fantasy' ? '' : visual(q.visual)}</div><div class="long" tabindex="-1">${q.text.map(p => `<p>${esc(p)}</p>`).join('')}</div></div></div></article>`).join('')}</div></div>`],
+  invite: () => ['light', 'full', `<div class="in two"><div class="col"><h2 class="r">There is more in your sessions</h2><p class="lead r">Counting can tell you your type. Your own agent can tell you why.</p><p class="sub r">It reads a few short excerpts and writes your reading, using your own words. The light pass reads 6 excerpts and takes a few minutes. The full pass reads 16, uses around 150k tokens, and also works out whose fault things were.</p><p class="prompt r">${esc(S.invite)}</p><button class="btn" data-copy="invite">Copy the prompt</button><p class="sub small">Paste it into the agent that made this page.</p></div><img class="art hero-art" src="${ART.ink}" alt=""></div>`],
+  share: () => ['ocean', '', `<div class="in share"><canvas id="big" width="1080" height="1920" role="img"></canvas><div class="col"><h2>Post your type</h2><p class="sub">Pick a card. Each one is a story image, ready for Instagram.</p><div class="pick" id="pick"></div><p class="sub small" id="careful" hidden>These are your own words. Check this one before you post it.</p><div class="acts"><button class="btn" id="sv">Save image</button><button class="btn s" id="cp">Copy image</button><button class="btn s" data-copy="caption">Copy caption</button><button class="btn s" id="px">Post on X</button></div></div></div>`],
+  tips: () => {
+    const n = S.tips.length;
+    return ['light', '', `<div class="in"><h2>Want an even smoother month?</h2><p class="sub gap">${n === 1 ? 'One small idea, picked from how you already work.' : `${n === 2 ? 'Two' : 'Three'} small ideas, picked from how you already work. Take one or none.`}</p><div class="tips n${n}">${S.tips.map((q, i) => `<article class="tip t-${['calm', 'sky', 'cute'][i]}">${icon(q.id, 32)}<h3>${esc(q.title)}</h3><p>${esc(q.idea)}</p><p><b>With Praxos</b> · ${esc(q.praxos)}</p></article>`).join('')}</div><p class="sub small gap"><a href="${esc(S.links.praxos)}" target="_blank" rel="noopener">See Praxos</a></p></div>`];
+  }
+};
+$('m').innerHTML = S.scenes.map(s => { const [theme, cls, html] = SCENES[s.id](); return `<section class="s t-${theme} ${cls}" id="s-${s.id}" data-theme="${theme}" aria-label="${esc(s.name)}">${html}</section>`; }).join('');
+const secs = [...$('m').children], indexOf = id => S.scenes.findIndex(s => s.id === id);
+
+/* ---------------------------------------------------------------- moving: on a computer, one scroll is one step */
+const deck = () => matchMedia('(min-width:761px)').matches;
+const steps = e => e.classList.contains('pin') ? 2 : e.id === 's-reading' ? S.reading.length : 1;
+const at = { s: 0, k: 0 };
+function arrive(e) {
+  if (e.classList.contains('on')) return;
+  e.classList.add('on');
+  const c = e.querySelector('[data-n]');
+  if (!c || still) return;
+  const v = +c.dataset.n, t0 = performance.now();
+  (function tick(t) { const k = Math.max(0, Math.min(1, (t - t0) / 900)); c.textContent = nf(Math.round(v * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(tick); })(t0);
+}
+function to(s, k) {
+  s = Math.max(0, Math.min(secs.length - 1, s));
+  const e = secs[s], same = e.classList.contains('cur');
+  $('m').classList.toggle('up', s < at.s);
+  at.s = s; at.k = k;
+  secs.forEach((z, i) => z.classList.toggle('cur', i === s));
+  if (!same) e.scrollTop = 0;
+  if (e.classList.contains('pin')) { e.classList.toggle('go', k > 0); if (k) arrive(e); } else if (deck()) arrive(e);
+  if ($('acc')) [...$('acc').children].forEach((n, i) => n.classList.toggle('cur', i === (e.id === 's-reading' ? k : 0)));
+  [...$('dots').children].forEach((b, i) => b.setAttribute('aria-current', i === s));
+  $('dots').className = 't-' + e.dataset.theme;
+  const total = secs.reduce((n, z) => n + steps(z), 0) - 1, done = secs.slice(0, s).reduce((n, z) => n + steps(z), 0) + k;
+  if (deck()) $('go').style.width = 100 * done / total + '%';
+}
+function move(d) {
+  const k = at.k + d;
+  if (k >= 0 && k < steps(secs[at.s])) return to(at.s, k);
+  const s = at.s + d;
+  if (s >= 0 && s < secs.length) to(s, d > 0 ? 0 : steps(secs[s]) - 1);
+}
+const show = id => { const i = indexOf(id); if (deck()) to(i, 0); else secs[i].scrollIntoView(); };
+const roomIn = (e, d) => d > 0 ? e.scrollTop + e.clientHeight < e.scrollHeight - 2 : e.scrollTop > 1;
+const scrolls = e => e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY);
+const busy = () => $('details').open;
+let hold = 0, lastT = 0, lastD = 0, sum = 0;
+addEventListener('wheel', e => {
+  if (!deck() || e.ctrlKey || busy()) return;
+  const t = performance.now(), d = e.deltaMode ? e.deltaY * 40 : e.deltaY, size = Math.abs(d), gap = t - lastT, before = lastD;
+  lastT = t; lastD = size;
+  if (!size || size < Math.abs(e.deltaX)) return;
+  // a scene taller than the window, or an open long text, scrolls inside first
+  for (let q = e.target; q && q !== document.body; q = q.parentElement) if (scrolls(q) && roomIn(q, d)) { hold = t + 260; return; }
+  e.preventDefault();
+  if (gap > 160) sum = 0;
+  if (t < hold) return;
+  // the fading tail of the swipe that just moved us is not a new swipe; a wheel that keeps turning is
+  if (t < hold + 900 && gap <= 90 && !(size > before + 12) && !(size >= 90 && size === before)) return;
+  sum += d;
+  if (Math.abs(sum) < 40) return;
+  const dir = sum > 0 ? 1 : -1;
+  sum = 0; hold = t + 620;
+  move(dir);
+}, { passive: false });
+addEventListener('keydown', e => {
+  if (!deck() || busy() || e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key, control = e.target.closest && e.target.closest('button,a');
+  if (k === ' ' && control) return;
+  if (k === 'Home') return to(0, 0);
+  if (k === 'End') return to(secs.length - 1, 0);
+  const d = ['ArrowDown', 'ArrowRight', 'PageDown'].includes(k) || (k === ' ' && !e.shiftKey) ? 1 : ['ArrowUp', 'ArrowLeft', 'PageUp', ' '].includes(k) ? -1 : 0;
+  if (!d) return;
+  e.preventDefault();
+  const s = secs[at.s];
+  if (scrolls(s) && roomIn(s, d)) s.scrollBy({ top: d * s.clientHeight * 0.7, behavior: still ? 'auto' : 'smooth' }); else move(d);
+});
+let touchY = null;
+addEventListener('touchstart', e => { touchY = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+addEventListener('touchend', e => {
+  if (!deck() || busy() || touchY === null) return;
+  const d = touchY - e.changedTouches[0].clientY; touchY = null;
+  if (Math.abs(d) > 60 && !scrolls(secs[at.s])) move(d > 0 ? 1 : -1);
+});
+addEventListener('scroll', () => { if (!deck()) $('go').style.width = 100 * scrollY / Math.max(1, document.body.scrollHeight - innerHeight) + '%'; }, { passive: true });
+let wasDeck = deck();
+addEventListener('resize', () => { if (deck() !== wasDeck) { wasDeck = deck(); scrollTo(0, 0); to(at.s, at.k); } });
+$('dots').innerHTML = S.scenes.map(s => `<button aria-label="${esc(s.name)}"><span>${esc(s.name)}</span></button>`).join('');
+[...$('dots').children].forEach((b, i) => { b.onclick = () => to(i, 0); });
+const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting && !deck()) { arrive(e.target); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -22% 0px' });
+secs.forEach(s => seen.observe(s));
+
+/* ---------------------------------------------------------------- things to press inside the scenes */
+function toast(s) { const e = $('toast'); e.textContent = s; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, 4000); }
+const COPY = { invite: () => S.invite, caption: () => S.caption, full: () => (S.details.offer || {}).prompt, rules: () => '# Standing rules\n' + S.details.rules.map(r => '- ' + r.text).join('\n'), numbers: () => JSON.stringify(S.details.numbers) };
+function copyText(text) {
+  const old = () => { const t = document.createElement('textarea'); t.value = text; (busy() ? $('details') : document.body).append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok ? Promise.resolve() : Promise.reject(); };
+  return (navigator.clipboard ? navigator.clipboard.writeText(text).catch(old) : old()).then(() => toast('Copied'), () => toast('This browser did not allow copying.'));
+}
+function pickGuess(g) {
+  const v = S.guess.answer, rows = rowsFor(v);
+  $('gq').innerHTML = `<p class="lead">${g === v ? 'You know yourself. It was' : `You said ${g}. It was`}</p><div class="num" tabindex="-1">${v}</div><p class="lead">sessions in one hour</p>`;
+  $('gq').querySelector('.num').focus({ preventScroll: true });
+  $('gl').className = 'sess';
+  $('gl').innerHTML = Array.from({ length: rows.shown }, (_, i) => `<li class="r" ${late(i * 90)}>${icon('term', 18)}session ${i + 1}</li>`).join('') + (rows.more ? `<li class="r" ${late(1000)}>and ${rows.more} more</li>` : '');
+  const s = $('s-guess'); s.classList.remove('on'); void s.offsetWidth; s.classList.add('on');
+}
+function compare(id) {
+  const t = typeOf(id), same = t.habits.filter((h, i) => h === ME.habits[i]).length;
+  const line = id === S.id ? 'This is you.' : id === S.best.id ? 'Your best match. ' + S.best.line.you : id === S.clash.id ? 'Your clash. ' + S.clash.line.you
+    : same === 3 ? 'You work almost the same way. You will agree quickly and miss the same things.' : same === 2 ? 'Half the same, half different. You cover for each other.' : 'Near opposites. Split the work and stay out of each other’s way.';
+  return `<div class="top"><img class="art" src="${ART.small[id]}" alt=""><h2>${esc(t.name)}</h2></div><p class="sub">${esc(t.def)}</p><p class="lead">${esc(line)}</p>${id === S.id ? '' : `<div class="same"><i></i><b>You</b><b>${esc(t.name)}</b>${t.habits.map((h, i) => `<i>${h === ME.habits[i] ? icon('tick', 20) : ''}</i><span>${ME.habits[i]}</span><span>${h}</span>`).join('')}</div>`}<button class="btn s" data-back>Back to your match</button>`;
+}
+function pickType(id) {
+  [...$('map').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.t === id));
+  if (id) $('w1').innerHTML = compare(id);
+  $('w0').classList.toggle('off', !!id); $('w1').classList.toggle('off', !id);
+  if (id && !deck()) $('who').scrollIntoView();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.guess) pickGuess(+d.guess);
+  else if (d.t) pickType(b.getAttribute('aria-pressed') === 'true' ? null : d.t);
+  else if ('back' in d) pickType(null);
+  else if (d.go) show(d.go);
+  else if (d.panel) { if (deck()) to(at.s, +d.panel); }
+  else if ('more' in d) { const o = b.closest('.pn').classList.toggle('more'); b.textContent = o ? 'Show less' : 'Read more'; b.setAttribute('aria-expanded', o); }
+  else if (d.copy) copyText(COPY[d.copy]());
+  else if (b.id === 'allb') { const o = $('s-why').classList.toggle('all'); b.textContent = o ? 'Show fewer signals' : 'Show all signals'; b.setAttribute('aria-expanded', o); }
+  else if (b.id === 'jump') show('share');
+  else if (b.id === 'info') $('details').showModal();
+  else if (b.id === 'shut') $('details').close();
+});
+
+/* ---------------------------------------------------------------- details: method, privacy and the parts for later */
+(function () {
+  const d = S.details, part = (title, html) => html ? `<section><h3>${title}</h3>${html}</section>` : '';
+  const heads = ['Sessions', 'Adding', 'Leash', 'Reading'];
+  $('details').innerHTML = `<div class="dh"><h2>Details</h2><button class="btn s" id="shut">Close</button></div>
+    ${part('Privacy', `<p>${esc(d.privacy)}</p>`)}
+    ${part('Go further', d.offer && S.level === 2 ? `<p>${esc(d.offer.text)}</p><button class="btn s" data-copy="full">Copy the prompt</button>` : '')}
+    ${part('Rules you keep repeating', d.rules.length ? `<ul class="rules">${d.rules.map(r => `<li><b>${esc(r.text)}</b><span>You said: ${esc(curly(r.said))}${r.times > 1 ? ` · ${r.times} times` : ''}</span></li>`).join('')}</ul><button class="btn s" data-copy="rules">Copy rules</button>` : '')}
+    ${part('Month by month', d.trend.length ? `<div class="wide"><table><tr><th></th>${heads.map(h => `<th>${h}</th>`).join('')}</tr>${d.trend.map(r => `<tr><th>${esc(r.month)}</th>${r.cells.map(c => `<td>${esc(c || '·')}</td>`).join('')}</tr>`).join('')}</table></div>` : '')}
+    ${part('When more sessions are open', d.parallel.length ? `<p>How many of your prompts had to ask where things stood.</p><ul class="kv">${d.parallel.map(b => `<li><span>${esc(b.label)} active</span><b>${b.pct}%</b></li>`).join('')}</ul>` : '')}
+    ${d.slipped.length ? `<section><details><summary>Loose ends</summary><ul class="rules">${d.slipped.map(r => `<li><b>${esc(r.what)}</b><span>${[r.kind, r.when].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul></details></section>` : ''}
+    ${part('How your type is worked out', `<p>Each habit blends several things counted in your sessions. A close call could go the other way next month. The cut-offs are set by hand from a few people so far.</p><ul class="kv">${d.method.map(r => `<li><span>${esc(r[0])}</span><b>${esc(r[1])}</b></li>`).join('')}</ul>`)}
+    ${part('Your numbers', `<p>Your four letters and the counts behind them. No words you typed, no file or repo names, no dates. Give them to a teammate to compare, or to Praxos to help set where each habit tips over.</p><pre class="block">${esc(JSON.stringify(d.numbers, null, 1))}</pre><div class="acts"><button class="btn s" data-copy="numbers">Copy my numbers</button>${S.links.submit_url ? '<button class="btn s" id="send-open">Send to Praxos</button>' : ''}</div>${S.links.submit_url ? `<div id="send-confirm" hidden><p>This sends exactly the block above to <span class="mono">${esc(S.links.submit_url)}</span> and nothing else. It is stored with the day it arrived and no identifier. As with any website, the server sees your IP address while you connect; it is not kept with your numbers.</p><div class="acts"><button class="btn" id="send-go">Send</button><button class="btn s" id="send-cancel">Cancel</button></div></div><p id="send-status" role="status"></p>` : ''}`)}`;
+  $('details').addEventListener('click', e => { if (e.target === $('details')) $('details').close(); });
+  const send = $('send-open');
+  if (send) {
+    // two steps, and the first one names where the numbers would go
+    send.onclick = () => { $('send-confirm').hidden = false; };
+    $('send-cancel').onclick = () => { $('send-confirm').hidden = true; };
+    $('send-go').onclick = () => {
+      $('send-confirm').hidden = true; $('send-status').textContent = 'Sending…';
+      fetch(S.links.submit_url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d.numbers) })
+        .then(r => { $('send-status').textContent = r.ok ? 'Sent. Thank you.' : 'Not accepted (' + r.status + '). Nothing was stored.'; if (r.ok) send.disabled = true; })
+        .catch(() => { $('send-status').textContent = 'Could not reach the server. Nothing was sent.'; });
+    };
+  }
+})();
+
+/* ---------------------------------------------------------------- story cards: drawn on canvas, so the saved image is what you see */
+const W = 1080, H = 1920, L = 84, R = 996, END = 99;
+const TH = {};
+let x, K, EX = false, guessed = null;
+const pics = {};
+const v = (you, me) => EX ? me : you;
+const F = (size, weight, mono) => `${weight || 400} ${size}px ${mono ? 'PlexMono, monospace' : 'Plex, sans-serif'}`;
+const a = (t, s, d) => { const k = Math.max(0, Math.min(1, (t - s) / (d || 0.35))); return 1 - (1 - k) ** 3; };
+function theme(name) {
+  if (TH[name]) return TH[name];
+  const e = document.createElement('i'); e.className = 't-' + name; document.body.append(e);
+  const c = getComputedStyle(e), g = k => c.getPropertyValue('--' + k).trim();
+  TH[name] = { paper: g('paper'), desk: g('desk'), fill: g('fill'), bubble: g('bubble'), ls: g('ls'), ink: g('ink'), ink2: g('ink2'), ink3: g('ink3'), cobalt: g('cobalt'), oncobalt: g('oncobalt'), red: g('red'), amberdot: g('amberdot'), green: g('green'), dark: ['midnight', 'ocean', 'dark', 'fantasy'].includes(name) };
+  e.remove();
+  return TH[name];
+}
+function wrap(s, font, w) {
+  x.font = font;
+  const out = []; let c = '';
+  for (const q of String(s).split(/\s+/)) { const n = c ? c + ' ' + q : q; if (x.measureText(n).width <= w || !c) c = n; else { out.push(c); c = q; } }
+  out.push(c);
+  return out;
+}
+// text block: y is the first baseline; returns the next free baseline
+function T(s, y, size, o) {
+  o = o || {};
+  const k = o.k === undefined ? 1 : o.k, X = o.x === undefined ? L : o.x, lh = size * (size >= 84 ? 1.08 : 1.32), font = F(size, o.w, o.m), lines = wrap(s, font, o.max || R - X);
+  if (k > 0) { x.save(); x.globalAlpha *= k; x.font = font; x.fillStyle = o.c || K.ink; x.textAlign = o.al || 'left'; lines.forEach((l, i) => x.fillText(l, X, y + i * lh + (1 - k) * 22)); x.restore(); }
+  return y + lines.length * lh;
+}
+function fit(s, max, w) { x.font = F(100, 700); return Math.min(max, Math.floor(100 * (w || R - L) / x.measureText(s).width)); }
+const big = (s, y, max, k) => T(s, y, fit(s, max), { w: 700, k, max: 9999 });
+function box(X, Y, w, h, r, fill, line) { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (line) { x.strokeStyle = line; x.lineWidth = 3; x.stroke(); } }
+function faded(k, draw) { if (k <= 0) return; x.save(); x.globalAlpha *= k; draw(); x.restore(); }
+function glyph(d, X, Y, s, c) { x.save(); x.translate(X, Y); x.scale(s / 24, s / 24); x.strokeStyle = c; x.lineWidth = 2; x.lineCap = x.lineJoin = 'round'; x.stroke(new Path2D(d)); x.restore(); }
+const MARK = new Path2D($('mark').getAttribute('d'));
+function foot() {
+  box(L, 1500, 64, 64, 16, '#101216', K.dark ? K.ls : null);
+  x.save(); x.translate(L + 32, 1532); x.scale(0.2, 0.2); x.translate(-122, -127); x.fillStyle = '#fff'; x.fill(MARK, 'evenodd'); x.restore();
+  T(S.links.product + ' ' + S.links.byline, 1543, 32, { x: L + 84, w: 600 }); T(S.links.shown, 1543, 30, { x: R, al: 'right', c: K.ink2, max: 500 });
+}
+function portrait(id, Y, h, k) {
+  const im = pics[id]; if (!im || !im.width) return;
+  const s = Math.min((R - L) / im.width, h / im.height);
+  faded(k === undefined ? 1 : k, () => { x.globalCompositeOperation = 'multiply'; x.drawImage(im, L + (R - L - im.width * s) / 2, Y + h - im.height * s, im.width * s, im.height * s); });
+}
+function bubble(s, Y, size, k) { x.font = F(size); const w = Math.min(R - L, x.measureText(s).width + 80); faded(k, () => box(R - w, Y, w, size * 2.1, size * 0.74, K.bubble)); T(s, Y + size * 1.39, size, { x: R - w + 40, k, max: 9999 }); }
+const count = (n, t, s, d) => nf(Math.round(n * a(t, s, d || 0.9)));
+
+const CARDS = {
+  Opening: { theme: 'light', alt: () => 'This is how you build.', draw(t) {
+    T(S.name ? `${S.name}, this is how you build` : 'This is how you build', 420, 138, { w: 700, k: a(t, 0.1) });
+    x.fillStyle = K.ls; x.fillRect(L, 1022, 3, 340);
+    [`Read ${nf(S.prompts)} prompts`, `Read ${nf(S.replies)} agent replies`, `Covered ${nf(S.days)} active day${S.days === 1 ? '' : 's'}`, 'Matched 1 of 16 types'].forEach((r, i) => {
+      const s = 1 + i * 0.5, y = 1070 + i * 88, k = a(t, s);
+      if (t < s && t >= s - 0.5) for (let d = 0; d < 3; d++) faded(0.35 + 0.65 * Math.abs(Math.sin(t * 6 - d)), () => { x.beginPath(); x.arc(L + 44 + d * 22, y - 14, 7, 0, 7); x.fillStyle = K.ink3; x.fill(); });
+      faded(k, () => glyph('M20 6 9 17l-5-5', L + 30, y - 38, 44, K.green)); T(r, y, 44, { x: L + 98, c: K.ink2, k });
+    });
+  } },
+  Volume: { theme: 'sky', alt: () => `${nf(S.prompts)} prompts in ${nf(S.days)} active days.`, draw(t) {
+    T(v('You sent', 'I sent'), 370, 60, { w: 600, k: a(t, 0) });
+    T(t < 1.1 ? count(S.prompts, t, 0.2) : nf(S.prompts), 665, fit(nf(S.prompts), 360), { w: 700, k: a(t, 0.1, 0.2), max: 9999 });
+    T(`prompts in ${nf(S.days)} active day${S.days === 1 ? '' : 's'}`, 790, 60, { w: 600, k: a(t, 0.9) });
+    const n = S.ratio; if (!n) return;
+    faded(a(t, 1.9), () => { box(R - 480, 890, 480, 92, 40, K.cobalt); box(R - 440, 926, 400, 20, 10, K.oncobalt); });
+    const g = Math.min(56, 340 / n);
+    for (let i = 0; i < n; i++) { const q = a(t, 2.3 + i * 0.12, 0.25); faded(q, () => box(L, 1030 + i * g, LINES[i % 9] * 7.4 * q, Math.min(20, g * 0.6), 10, K.ink3)); }
+    T(v(`For every line you wrote, they wrote about ${n}.`, `For every line I wrote, my agents wrote about ${n}.`), 1420, EX ? 38 : 42, { k: a(t, 2.5 + n * 0.12), c: K.ink2 });
+  } },
+  Word: { needs: 'word', theme: 'cute', alt: () => S.word.word ? `Favourite word: ${S.word.word}.` : `${S.word.chars} characters in a typical prompt.`, draw(t) {
+    const w = S.word;
+    if (!w.word) {
+      T(v(w.title.you, w.title.me), 370, 60, { w: 600, k: a(t, 0) }); big(nf(w.chars), 730, 460, a(t, 0.8, 0.25));
+      T(v('characters in your typical prompt', 'characters in my typical prompt'), 830, 52, { k: a(t, 1.2), c: K.ink2 });
+      for (let i = 0; i < 5; i++) faded(a(t, 1.8 + i * 0.15), () => box(R - [700, 820, 600, 760, 420][i], 960 + i * 80, [700, 820, 600, 760, 420][i], 44, 22, K.bubble));
+      return;
+    }
+    T(v('You have a favourite word', 'I have a favourite word'), 370, 60, { w: 600, k: a(t, 0) }); big(curly(w.word), 700, 360, a(t, 1, 0.25));
+    T(v(`It is in ${nf(w.count)} of your ${nf(S.prompts)} prompts`, `It is in ${nf(w.count)} of my ${nf(S.prompts)} prompts`), 810, 48, { k: a(t, 1.5), c: K.ink2 });
+    let X = R, Y = 890; x.font = F(40); const bw = x.measureText(w.word).width + 56;
+    for (let i = 0; i < Math.min(w.count, 60); i++) { if (X - bw < L) { X = R; Y += 88; } if (Y > 1380) break; const k = a(t, 1.9 + i * 0.04, 0.2), bx = X - bw; faded(k, () => box(bx, Y, bw, 72, 30, K.bubble)); T(w.word, Y + 49, 40, { x: bx + 28, k, max: 400 }); X -= bw + 14; }
+  } },
+  Hour: { needs: 'hours', theme: () => S.hours.theme, alt: () => `Busiest hour ${hh(S.hours.peak)}:00.`, draw(t) {
+    const h = S.hours, m = Math.max(...h.bars), w = (R - L) / 24;
+    T(v(h.title.you, h.title.me), 370, 60, { w: 600, k: a(t, 0) }); big(hh(h.peak) + ':00', 790, 350, a(t, 1, 0.25));
+    T(v('is your busiest hour', 'is my busiest hour'), 880, 52, { k: a(t, 1.3), c: K.ink2 });
+    h.bars.forEach((n, i) => { const b = Math.max(8, n / m * 300 * a(t, 1.5 + i * 0.03)); box(L + i * w + 4, 1270 - b, w - 8, b, Math.min(8, b / 2), i === h.peak ? K.cobalt : K.ls); });
+    [0, 6, 12, 18].forEach(q => T(hh(q), 1318, 30, { x: L + q * w + 4, c: K.ink3, k: a(t, 1.5), max: 99 }));
+    T(v(`${h.night}% of your prompts came between 22:00 and 05:00`, `${h.night}% of my prompts came between 22:00 and 05:00`), 1420, 36, { k: a(t, 2.5), c: K.ink2 });
+  } },
+  Guess: { needs: 'guess', theme: 'ocean', alt: () => guessed === null && !EX ? 'Guess: what is the most sessions you used in one hour?' : `${S.guess.answer} sessions in one hour.`, draw(t) {
+    if (!EX && guessed === null) { T('Take a guess', 370, 48, { w: 500, c: K.ink2 }); T('What is the most sessions you used in one hour?', 480, 96, { w: 700, k: a(t, 0.1) }); return; }
+    const n = S.guess.answer, rows = rowsFor(n), all = rows.shown + (rows.more ? 1 : 0), h = Math.min(110, 570 / all);
+    T(v(guessed === n ? 'You know yourself. It was' : `You said ${guessed}. It was`, 'The most I had going at once'), 370, 52, { w: 600 }); big(count(n, t, 0.1, 0.6), 730, 440, a(t, 0, 0.2)); T('sessions in one hour', 820, 60, { w: 600, k: a(t, 0.6) });
+    for (let i = 0; i < all; i++) {
+      const k = a(t, 0.8 + i * 0.1, 0.25), Y = 880 + i * h, s = Math.min(40, h * 0.5);
+      faded(k, () => { box(L, Y, R - L, h - 10, 12, K.desk, K.ls); glyph('m4 17 6-5-6-5M12 19h8', L + 24, Y + (h - 10 - s) / 2, s, K.ink2); x.beginPath(); x.arc(R - 34, Y + (h - 10) / 2, 9, 0, 7); x.fillStyle = K.cobalt; x.fill(); });
+      T(i < rows.shown ? 'session ' + (i + 1) : `and ${rows.more} more`, Y + (h - 10) / 2 + s * 0.3, s * 0.85, { x: L + 90, m: 1, k, max: 700 });
+    }
+  } },
+  Unanswered: { needs: 'asks', theme: 'dark', alt: () => `${S.asks.unanswered}% of questions got no answer.`, draw(t) {
+    const q = S.asks, n = q.unanswered + '%', size = fit(n, 270, 640);
+    T(v(`Your agents asked you ${nf(q.total)} questions`, `My agents asked me ${nf(q.total)} questions`), 390, 92, { w: 700, k: a(t, 0) });
+    if (q.sampled) T(v('in the parts your agent read', 'in the sample an agent read'), 610, 42, { c: K.ink2, k: a(t, 0.4) });
+    const k = a(t, 1.5, 0.25); x.font = F(size, 700); const w = Math.max(400, x.measureText(n).width + 170);
+    faded(k, () => box(L, 700, w, 400, 200, K.red)); T(n, 900 + size * 0.35, size, { x: L + w / 2, al: 'center', w: 700, c: '#fff', k, max: 9999 });
+    T('left on read', 1230, 92, { w: 700, k: a(t, 2.1) }); T(`${q.answered}% answered straight away`, 1320, 48, { k: a(t, 2.9), c: K.ink2 });
+  } },
+  Verdict: { needs: 'verdict', theme: 'warm', alt: () => `${S.verdict.not_me}% of what went wrong was not on you.`, draw(t) {
+    const q = S.verdict, u = t - 2;
+    if (u < 0) { T('When something went wrong, was it you?', 720, 128, { w: 700, k: a(t, 0.1) * (1 - a(t, 1.75, 0.25)) }); return; }
+    T('When something went wrong,', 370, 60, { w: 600, k: a(u, 0) }); big(q.not_me + '%', 680, 370, a(u, 0.2, 0.25)); T(v('was not on you', 'was not on me'), 785, 60, { w: 600, k: a(u, 0.5) });
+    q.split.forEach((s, i) => { const Y = 890 + i * 104, k = a(u, 1 + i * 0.18); T(s.me ? v('You', 'Me') : s.label, Y + 10, 42, { k, w: s.me ? 600 : 400, max: 500 }); T(s.pct + '%', Y + 10, 42, { x: R, al: 'right', k, w: 600, max: 200 }); faded(k, () => { box(L, Y + 32, R - L, 18, 9, K.fill); box(L, Y + 32, Math.max(18, (R - L) * s.pct / 100 * k), 18, 9, s.me ? K.amberdot : K.ink); }); });
+    T(`${nf(q.found)} moments, judged by an agent${q.margin ? `, give or take ${q.margin} points` : ''}`, 1435, 32, { k: a(u, 2), c: K.ink3 });
+  } },
+  Type: { theme: 'light', alt: () => `${S.type}. ${S.def}`, draw(t) {
+    const u = t - 1.6;
+    if (u < 0) { T(`So${S.name ? ', ' + S.name + '. You' : ', you'} are ${S.article || ''}…`, 800, 120, { w: 700, k: a(t, 0.1) * (1 - a(t, 1.4, 0.2)) }); return; }
+    portrait(S.id, 270, 690, a(u, 0, 0.4)); T(S.type, 1130, fit(S.type, 170), { w: 700, k: a(u, 0.3), max: 9999 });
+    T(v(S.def, S.line), 1215, 44, { k: a(u, 0.9), c: K.ink2 }); T(S.axes.map(q => q.habit).join(' · '), 1435, 34, { w: 500, k: a(u, 1.4) });
+  } },
+  Habits: { theme: 'calm', alt: () => 'Four habits: ' + S.axes.map(q => q.habit).join(', ') + '.', draw(t) {
+    const h = `Why ${S.type}?`; T(h, 390, fit(h, 112), { w: 700, k: a(t, 0), max: 9999 });
+    S.axes.forEach((q, i) => { const Y = 620 + i * 212, k = a(t, 0.7 + i * 0.6); T(q.habit, Y, 66, { w: 700, k }); T(q.firm, Y, 34, { x: R, al: 'right', c: K.ink3, k, max: 450 }); faded(k, () => { box(L, Y + 44, R - L, 24, 12, K.fill); box(L, Y + 44, (R - L) * q.pct / 100 * k, 24, 12, '#1f57cf'); x.fillStyle = K.paper; x.fillRect((L + R) / 2 - 1, Y + 44, 3, 24); }); });
+  } },
+  Quote: { needs: 'quote', theme: 'fantasy', careful: true, alt: () => curly(S.quote), draw(t) {
+    T(v('You really typed this', 'I really typed this'), 370, 60, { w: 600, k: a(t, 0) });
+    const q = curly(S.quote), size = q.length > 110 ? 64 : q.length > 60 ? 84 : 98, lines = wrap(q, F(size, 600), R - L - 120), h = lines.length * size * 1.22 + 110, k = a(t, 0.8, 0.25), Y = 450 + Math.max(0, (820 - h) / 2);
+    faded(k, () => box(L, Y, R - L, h, 56, K.bubble, K.ls)); lines.forEach((l, i) => T(l, Y + size + 40 + i * size * 1.22, size, { x: L + 60, w: 600, k, max: 9999 }));
+    T('To a coding agent', Math.min(1430, Y + h + 90), 42, { k: a(t, 1.8), c: K.ink2 });
+  } },
+  Match: { theme: 'sky', alt: () => `Builds best with ${S.best.name}, clashes with ${S.clash.name}.`, draw(t) {
+    T(v('You build best with', 'I build best with'), 370, 52, { w: 600, k: a(t, 0) }); const s = fit(S.best.name, 150);
+    T(S.best.name, 400 + s, s, { w: 700, k: a(t, 0.7), max: 9999 }); T(v(S.best.line.you, S.best.line.me), 475 + s, 42, { k: a(t, 1.2), c: K.ink2 });
+    portrait(S.best.id, 710, 370, a(t, 0.9)); x.fillStyle = K.ls; x.fillRect(L, 1100, R - L, 3);
+    T(v('You clash with', 'I clash with'), 1180, 44, { w: 600, k: a(t, 2.2) }); T(S.clash.name, 1280, fit(S.clash.name, 92), { w: 700, k: a(t, 2.5), max: 9999 }); T(v(S.clash.line.you, S.clash.line.me), 1355, 40, { k: a(t, 2.9), c: K.ink2 });
+  } },
+  Recap: { theme: 'light', alt: () => `${S.type}. ` + S.recap.map(r => `${r.value} ${r.you}`).join(', ') + '.', draw(t) {
+    portrait(S.id, 270, 480, a(t, 0)); T(S.type, 890, fit(S.type, 150), { w: 700, k: a(t, 0.2), max: 9999 }); T(S.line, 960, 40, { k: a(t, 0.4), c: K.ink2 });
+    S.recap.forEach((r, i) => { const X = L + i % 2 * 466, Y = 1070 + (i >> 1) * 200, k = a(t, 0.7 + i * 0.15); faded(k, () => box(X, Y, 446, 180, 30, null, K.ls)); T(r.value, Y + 92, 78, { x: X + 32, w: 700, k, max: 400 }); T(v(r.you, r.me), Y + 146, 36, { x: X + 32, c: K.ink2, k, max: 400 }); });
+  } }
+};
+const usable = names => names.filter(n => !CARDS[n].needs || S[CARDS[n].needs]);
+function paint(cv, name, t, saved) {
+  const c = CARDS[name]; EX = !!saved; x = cv.getContext('2d'); K = theme(typeof c.theme === 'function' ? c.theme() : c.theme);
+  x.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); x.globalAlpha = 1; x.fillStyle = K.paper; x.fillRect(0, 0, W, H); c.draw(t); foot();
+  cv.setAttribute('aria-label', c.alt()); EX = false;
+}
+
+/* ---------------------------------------------------------------- phone: a story that waits for your tap */
+const STORY = usable(['Opening', 'Volume', 'Word', 'Hour', 'Guess', 'Unanswered', 'Verdict', 'Type', 'Habits', 'Quote', 'Match', 'Recap']);
+let card = 0, clock = 0, last = 0;
+function turn(i) {
+  card = Math.max(0, Math.min(STORY.length - 1, i)); clock = still ? END : 0; last = performance.now();
+  const name = STORY[card], c = CARDS[name], end = card === STORY.length - 1, ask = name === 'Guess' && guessed === null;
+  $('story').className = 't-' + (typeof c.theme === 'function' ? c.theme() : c.theme);
+  $('bars').innerHTML = STORY.map((_, j) => `<i class="${j <= card ? 'd' : ''}"></i>`).join('');
+  $('hint').hidden = card > 0; $('zr').hidden = end; $('see').hidden = !end; $('ask').hidden = !ask;
+}
+function frame(t) {
+  if (!deck()) { clock += Math.max(0, Math.min(0.1, (t - last) / 1000)); last = t; if (clock < 12 || still) paint($('cv'), STORY[card], clock); }
+  requestAnimationFrame(frame);
+}
+if (S.guess) $('ask').innerHTML = S.guess.options.map(o => `<button data-tell="${o}">${o}</button>`).join('');
+$('ask').onclick = e => { if (e.target.dataset.tell) { guessed = +e.target.dataset.tell; turn(card); } };
+$('zl').onclick = () => turn(card - 1); $('zr').onclick = () => turn(card + 1); $('see').onclick = () => show('why');
+
+/* ---------------------------------------------------------------- saving and sharing */
+const PICK = usable(['Type', 'Recap', 'Match', 'Hour', 'Word', 'Guess', 'Unanswered', 'Verdict', 'Volume', 'Quote']);
+let chosen = 0;
+const phone = matchMedia('(pointer:coarse)').matches && !!navigator.canShare;
+function choose(i) {
+  chosen = i; [...$('pick').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+  paint($('big'), PICK[i], END, true); $('careful').hidden = !CARDS[PICK[i]].careful;
+}
+function save() {
+  $('big').toBlob(async b => {
+    const f = new File([b], `praxos-audit-${PICK[chosen].toLowerCase()}.png`, { type: 'image/png' });
+    if (phone && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = f.name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 3000);
+    toast('Image saved. Send it to your phone to post it as a story.');
+  }, 'image/png');
+}
+function setUpSharing() {
+  $('pick').innerHTML = PICK.map(n => `<button aria-label="${n} card"><canvas width="270" height="480" aria-hidden="true"></canvas></button>`).join('');
+  [...$('pick').children].forEach((b, i) => { paint(b.firstChild, PICK[i], END, true); b.onclick = () => choose(i); });
+  if (phone) $('sv').textContent = 'Share story';
+  $('sv').onclick = save;
+  $('cp').onclick = () => $('big').toBlob(b => { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(() => toast('Image copied'), () => toast('This browser cannot copy images. Use Save image.')); } catch (e) { toast('This browser cannot copy images. Use Save image.'); } });
+  $('px').onclick = () => { open('https://x.com/intent/tweet?text=' + encodeURIComponent(S.caption), '_blank', 'noopener'); toast('X opens with the caption. Add the saved image yourself.'); };
+  choose(0);
+}
+to(0, 0); turn(0);
+const fonts = document.fonts ? [400, 500, 600, 700].map(w => document.fonts.load(F(40, w))).concat(document.fonts.load(F(40, 400, true))) : [];
+const pictures = Object.entries(ART.bust).map(([id, src]) => new Promise(done => { const i = pics[id] = new Image(); i.onload = i.onerror = done; i.src = src; }));
+Promise.all([...fonts.map(f => f.catch(() => null)), ...pictures]).then(() => { setUpSharing(); requestAnimationFrame(frame); document.documentElement.dataset.ready = '1'; });
+})();
+</script>
+</body>
+</html>

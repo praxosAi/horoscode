@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "horoscode"
+version = "0.3.0"
+description = "Horoscode, by Praxos: reads your own coding-agent sessions locally and tells you which of 16 builder types you are."
+requires-python = ">=3.9"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Praxos" }]
+keywords = ["claude-code", "codex", "gemini", "coding-agents", "developer-tools"]
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License", "Operating System :: OS Independent", "Environment :: Console"]
+dependencies = ["praxos-audit>=0.3.0"]
+
+[project.scripts]
+horoscode = "praxos_audit.cli:main"
+
+[project.urls]
+Homepage = "https://praxos.ai/audit"
+Source = "https://github.com/praxosAi/horoscode"
+
+[tool.setuptools]
+py-modules = []

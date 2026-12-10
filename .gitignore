@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+praxos-audit.html
+praxos-audit-deep/
+.DS_Store
+praxos-audit-deep*/
+cohort.json
+submissions.jsonl
+my-numbers.json

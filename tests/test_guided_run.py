@@ -1,0 +1,125 @@
+"""The guided run: the questions, handing excerpts to an agent, and opening the page."""
+
+import json
+import os
+import stat
+import sys
+import tempfile
+import unittest
+
+os.environ["PRAXOS_AUDIT_NO_OPEN"] = "1"  # never open a browser from the test suite
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+from praxos_audit import guide
+from praxos_audit.cli import main
+
+
+def answers(*replies):
+    it = iter(replies)
+    return lambda prompt="": next(it)
+
+
+class TestQuestions(unittest.TestCase):
+    def test_without_agent_is_counting_only(self):
+        self.assertEqual(guide.choose_run(["claude"], input_fn=answers("2"), out=lambda *_: None), ("quick", None))
+
+    def test_with_agent_asks_depth_then_agent(self):
+        self.assertEqual(guide.choose_run(["claude", "codex"], input_fn=answers("1", "2", "2"), out=lambda *_: None), ("full", "codex"))
+        self.assertEqual(guide.choose_run(["gemini"], input_fn=answers("", ""), out=lambda *_: None), ("light", "gemini"))
+
+    def test_reuse_is_offered_only_when_there_is_a_saved_reading(self):
+        said = []
+        self.assertEqual(guide.choose_run(["claude"], saved_age="yesterday", input_fn=answers("3"), out=said.append), ("reuse", None))
+        self.assertTrue(any("yesterday" in s for s in said))
+        said.clear()
+        guide.choose_run(["claude"], input_fn=answers("2"), out=said.append)
+        self.assertFalse(any("Reuse" in s for s in said))
+
+    def test_no_agent_defaults_to_counting_and_bad_input_falls_back(self):
+        self.assertEqual(guide.choose_run([], input_fn=answers(""), out=lambda *_: None), ("quick", None))
+        self.assertEqual(guide.ask("q", [("a", ""), ("b", "")], default=2, input_fn=answers("x", "9", "no"), out=lambda *_: None), 2)
+
+    def test_open_report_can_be_switched_off(self):
+        self.assertFalse(guide.open_report("anything.html"))
+
+
+class TestHandingToAnAgent(unittest.TestCase):
+    def _fake_agent(self, body):
+        d = tempfile.mkdtemp()
+        script = os.path.join(d, "fakeagent")
+        with open(script, "w") as fh:
+            fh.write("#!" + sys.executable + "\n" + body)
+        os.chmod(script, os.stat(script).st_mode | stat.S_IEXEC)
+        return d
+
+    def _with_fake(self, body, fn):
+        d = self._fake_agent(body)
+        old_path, old_agents = os.environ["PATH"], dict(guide.AGENTS)
+        os.environ["PATH"] = d + os.pathsep + old_path
+        guide.AGENTS["fakeagent"] = ("Fake Agent", lambda exe, folder: [exe, "go"])
+        try:
+            return fn()
+        finally:
+            os.environ["PATH"] = old_path
+            guide.AGENTS.clear()
+            guide.AGENTS.update(old_agents)
+
+    @unittest.skipIf(os.name == "nt", "the fake agent is a unix script")
+    def test_success_needs_a_fresh_findings_file(self):
+        deep = tempfile.mkdtemp()
+        with open(os.path.join(deep, "findings.json"), "w") as fh:
+            fh.write('{"stale": true}')
+        wrote = self._with_fake('import json\njson.dump({"findings": []}, open("findings.json", "w"))\n', lambda: guide.run_agent("fakeagent", deep, out=lambda *_: None))
+        self.assertTrue(wrote)
+        self.assertEqual(json.load(open(os.path.join(deep, "findings.json"))), {"findings": []})
+        with open(os.path.join(deep, "findings.json"), "w") as fh:
+            fh.write('{"stale": true}')
+        self.assertFalse(self._with_fake("pass\n", lambda: guide.run_agent("fakeagent", deep, out=lambda *_: None)))
+
+    @unittest.skipIf(os.name == "nt", "the fake agent is a unix script")
+    def test_full_command_line_run_with_an_agent(self):
+        rows = []
+        for i in range(40):
+            rows.append({"type": "user", "timestamp": f"2026-11-28T{10 + i // 6:02d}:{(i % 6) * 10:02d}:00Z", "message": {"content": f"fix item {i}, also update the docs"}})
+            rows.append({"type": "assistant", "timestamp": f"2026-11-28T{10 + i // 6:02d}:{(i % 6) * 10 + 2:02d}:00Z", "message": {"content": [{"type": "text", "text": f"Done with {i}. Deploy too?"}]}})
+        work = tempfile.mkdtemp()
+        log = os.path.join(work, "ffffffff-test.jsonl")
+        with open(log, "w") as fh:
+            fh.write("\n".join(json.dumps(r) for r in rows))
+        agent = 'import json\njson.dump({"findings": [], "repeated_rules": [{"rule": "Update the docs with every fix.", "said": "also update the docs", "times": 3}], "asks": {}}, open("findings.json", "w"))\n'
+        old = os.getcwd()
+        os.chdir(work)
+        try:
+            code = self._with_fake(agent, lambda: main(["--jsonl", log, "--mode", "light", "--agent", "fakeagent", "--out", "page.html", "--json-out", "page.json"]))
+        finally:
+            os.chdir(old)
+        self.assertEqual(code, 0)
+        self.assertTrue(os.path.exists(os.path.join(work, "praxos-audit-deep", "TASK.md")))
+        report = json.load(open(os.path.join(work, "page.json")))
+        self.assertEqual(report["session"]["audit_depth"], "sampled")
+        self.assertEqual(report["standing_rules"][0]["said"], "also update the docs")
+        self.assertGreater(os.path.getsize(os.path.join(work, "page.html")), 10_000)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class TestRedaction(unittest.TestCase):
+    """Secrets are assembled at run time so this file never holds anything that looks like one."""
+
+    def test_common_secret_shapes_are_removed_and_plain_sentences_are_not(self):
+        from praxos_audit.ingest import SECRET_REDACT_RE as R
+
+        body = "abcDEF123456" + "ghiJKL7890mnop"
+        secrets = [
+            "AWS_SECRET_ACCESS_KEY=" + body, '"api_key": "' + body[:16] + '"', '"access_token":"' + body[:14] + '"',
+            "postgres://admin:" + "hunter2pw" + "@db.internal:5432/app", "https://user:" + body[:10] + "@github.com/o/r.git",
+            "sk" + "_live_" + body, "sk" + "-" + body, "gh" + "p_" + body, "npm" + "_" + body, "glpat" + "-" + body,
+            "Authorization: Basic " + "dXNlcjpwYXNzd29yZA==", "password=" + "hunter2!", "curl -u admin:" + "hunter2" + " https://x", "px" + "hm_" + "abc12345",
+        ]
+        for s in secrets:
+            self.assertNotEqual(R.sub("[redacted]", s), s, s[:24])
+        self.assertNotIn("hunter2pw", R.sub("[redacted]", secrets[3]))
+        for plain in ["the token count went over the limit", "password reset flow: user clicks the link", "pass key=value pairs to the function", "the secret to this is patience"]:
+            self.assertEqual(R.sub("[redacted]", plain), plain)
