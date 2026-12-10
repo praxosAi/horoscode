@@ -9,6 +9,8 @@ import unittest
 
 os.environ["PRAXOS_AUDIT_NO_OPEN"] = "1"  # never open a browser from the test suite
 os.environ["PRAXOS_AUDIT_SUBMIT_URL"] = "http://127.0.0.1:9/submit"  # never reach the real collector
+import tempfile as _t
+os.environ["PRAXOS_AUDIT_STATE_DIR"] = _t.mkdtemp()  # never touch the real "sent today" marker
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from praxos_audit import guide
@@ -169,6 +171,20 @@ class TestSendingNumbers(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return f"http://127.0.0.1:{server.server_port}/submit", store
 
+    def setUp(self):
+        os.environ["PRAXOS_AUDIT_STATE_DIR"] = tempfile.mkdtemp()
+
+    def test_an_agent_that_did_not_ask_is_told_to(self):
+        import contextlib, io
+        from unittest import mock
+
+        out = io.StringIO()
+        with mock.patch.object(guide, "at_a_terminal", return_value=False), mock.patch("praxos_audit.cli.discover_sessions") as find, contextlib.redirect_stdout(out):
+            self.assertEqual(main([]), 2)
+            self.assertEqual(main(["--prepare-deep", "d", "--light"]), 2)
+        find.assert_not_called()
+        self.assertIn("ask the user first", out.getvalue())
+
     def _rows(self):
         rows = []
         for i in range(30):
@@ -188,6 +204,7 @@ class TestSendingNumbers(unittest.TestCase):
         self.addCleanup(lambda: os.environ.__setitem__("PRAXOS_AUDIT_SUBMIT_URL", old))
         work, log = self._rows()
         self.assertEqual(main(["--jsonl", log, "--send", "--out", os.path.join(work, "p.html"), "--json-out", os.path.join(work, "p.json")]), 0)
+        main(["--jsonl", log, "--send", "--out", os.path.join(work, "p2.html")])  # a rebuild the same day
         lines = open(store).read().splitlines()
         self.assertEqual(len(lines), 1)
         row = json.loads(lines[0])

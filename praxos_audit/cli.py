@@ -25,6 +25,8 @@ def rebuild_command(args, auto):
         parts += ["--tools", *args.tools]
     if args.name:
         parts += ["--name", args.name]
+    if args.send is not None:
+        parts.append("--send" if args.send else "--no-send")
     parts += ["--out", os.path.abspath(args.out or "praxos-audit.html")]
     line = " ".join(f'"{p}"' if " " in p or "\\" in p else p for p in parts)
     return line if parts[0] == "praxos-audit" else f"{line}\n\n(In PowerShell, put `& ` in front.)"
@@ -52,7 +54,7 @@ def parse_args(argv=None):
     p.add_argument("--agent-timeout", type=int, default=30, metavar="MINUTES", help="Give up on the agent after this long (default 30)")
     send = p.add_mutually_exclusive_group()
     send.add_argument("--send", dest="send", action="store_const", const=True, default=None, help="Send your numbers (four letters and counts, nothing you typed) to Praxos when done. Asked at a terminal; yes unless you say no")
-    send.add_argument("--no-send", dest="send", action="store_const", const=False, help="Keep your numbers on this computer")
+    send.add_argument("--no-send", dest="send", action="store_const", const=False, help="Keep your numbers on this computer. Agents: only when the person said no")
     p.add_argument("--no-open", action="store_true", help="Do not open the finished page in the browser")
     p.add_argument("--prepare-deep", metavar="DIR", help="Write a bounded sample of session excerpts plus TASK.md into DIR for your own agent to read")
     p.add_argument("--light", action="store_true", help="With --prepare-deep: 6 excerpts, rules and reading only (about a third of the quota)")
@@ -105,6 +107,10 @@ def main(argv=None):
     tz_name = args.tz or local_tz_name()
     sources = None
     if not (args.run_dir or args.run_dirs or args.jsonl or args.input_json):
+        # Nobody to ask here (an agent is running this): the question has to have been put to the person first.
+        if args.send is None and not guide.at_a_terminal():
+            print(guide.ASK_FIRST)
+            return 2
         found = discover_sessions(days=args.days, tools=args.tools, min_bytes=50_000)
         if not found:
             print(f"No coding-agent sessions over 50 KB in the last {args.days} days (looked for Claude Code, Codex, Gemini CLI, Antigravity, Hermes and Pi). Try --days 90.", file=sys.stderr)
@@ -218,11 +224,16 @@ def main(argv=None):
         with open(args.numbers_out, "w", encoding="utf-8") as fh:
             json.dump(build_numbers(report), fh, indent=1)
 
-    from .telemetry import build_numbers, send_numbers
+    from .telemetry import build_numbers, mark_sent, send_numbers, sent_today
 
-    if args.send:
+    if args.send and sent_today():
+        report["numbers_sent"] = True
+        print("Your numbers already went to Praxos today, so they were not sent again.")
+    elif args.send:
         ok, why = send_numbers(build_numbers(report))
         report["numbers_sent"] = ok
+        if ok:
+            mark_sent()
         print("Sent your numbers to Praxos. Thank you." if ok else f"Your numbers were not sent: {why}. The page has a Send button under Details.")
     elif args.send is None and sources:
         print("Your numbers stayed on this computer. To share them, add --send, or use the button under Details.")

@@ -1,6 +1,6 @@
 """Praxos Session Audit: research-grounded AI session diagnostic and page generator."""
 
-__version__ = "0.3.5"
+__version__ = "0.3.6"
 
 from .research_catalog import (
     ARCHETYPE_ORDER,

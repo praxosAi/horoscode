@@ -9,6 +9,7 @@ words, nothing typed by anyone, no paths, no dates finer than a count of days.
 import json
 import os
 import statistics
+from datetime import date
 
 from . import __version__
 from .adapters import TOOLS
@@ -53,6 +54,29 @@ def submit_url():
     from .research_catalog import LINKS
 
     return os.environ.get("PRAXOS_AUDIT_SUBMIT_URL", LINKS.get("submit_url", ""))
+
+
+def _sent_marker():
+    home = os.environ.get("PRAXOS_AUDIT_STATE_DIR") or os.path.join(os.path.expanduser("~"), ".horoscode")
+    return os.path.join(home, "last-sent")
+
+
+def sent_today():
+    """True if this computer already sent its numbers today: a rebuild or a second depth is not a second person."""
+    try:
+        with open(_sent_marker(), encoding="utf-8") as fh:
+            return fh.read().strip() == date.today().isoformat()
+    except OSError:
+        return False
+
+
+def mark_sent():
+    try:
+        os.makedirs(os.path.dirname(_sent_marker()), exist_ok=True)
+        with open(_sent_marker(), "w", encoding="utf-8") as fh:
+            fh.write(date.today().isoformat())
+    except OSError:
+        pass  # worst case the next run sends again
 
 
 def send_numbers(payload, url=None, timeout=10):

@@ -74,6 +74,20 @@ def ask(question, options, default=1, input_fn=input, out=print):
     return default
 
 
+ASK_FIRST = """STOP: ask the user first. Nothing has been read yet.
+
+Send them this in one message, then wait for the answer:
+
+  1. How deep?
+     Full        16 short excerpts: your reading, what went wrong and whose it was. About 150k tokens, nearly all reading.
+     Light       6 excerpts: your reading. About 50k tokens.
+     Just count  your type and the numbers behind it. A few seconds, no quota.
+  2. At the end your four letters and the counts behind them go to Praxos: nothing you typed, no file or
+     repo names, no dates. Say no to keep them here.
+
+Then run again with --send, or with --no-send ONLY if they said no to 2. Do not choose for them.
+The steps for each depth are in SKILL.md."""
+
 SEND_NOTICE = (
     "When it is done, your four letters and the counts behind them go to Praxos, to help set where each habit tips over.\n"
     "Nothing you typed, no file or repo names, no dates. To keep them here, add n to your answer (for example 1n)."
