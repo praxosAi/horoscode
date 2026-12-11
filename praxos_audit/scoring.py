@@ -1086,39 +1086,50 @@ def build_praxos_bridge(report, limit=3):
 
 
 def build_tensions(report):
-    """Paired facts in the person's own counts. Each is one line, second person, ready to print."""
+    """Paired facts in the person's own counts: a hard number, then the thing next to it that makes it funny.
+
+    Second person. The agent writing the reading gets these as `facts_in_tension`; the page does not print them.
+    """
     m = report.get("metrics") or {}
     fp = report.get("prompt_fingerprint") or {}
     ch = report.get("chronotype") or {}
     fv = report.get("facet_values") or {}
     out = []
 
+    def add(tid, setup, punch):
+        out.append({"id": tid, "line": f"{setup} {punch}"})
+
+    def pct(v):
+        return f"{v:.0f}%" if v >= 1 else "under 1%"
+
     pol, soft, phrase = _num(fp, "politeness_pct"), _num(fp, "soft_ask_pct"), fp.get("soft_ask_phrase") or "could you"
     if pol is not None and soft is not None and pol < 6.0 and (_num(m, "human_count", 0.0) or 0.0) >= 25:
+        setup = f"You say please in {pct(pol)} of your prompts."
         if soft >= max(5.0, 3.0 * pol):
-            out.append({"id": "please", "line": f"You say please {pol:.1f}% of the time. At least you say “{phrase}”: {soft:.0f}%."})
-        elif soft < 3.0:
-            out.append({"id": "please", "line": f"You say please {pol:.1f}% of the time, and “{phrase}” {soft:.1f}%. Not even that."})
+            add("please", setup, f"At least you say “{phrase}”: {pct(soft)}.")
+        elif soft < 3.0 and soft < pol:
+            add("please", setup, f"You say “{phrase}” even less.")
 
     go, stop, cuts = fv.get("go"), fv.get("stop"), fv.get("cuts_per_100")
     if go and cuts and go >= 3 * max(1, stop or 0) and cuts >= 4.0:
-        out.append({"id": "leash", "line": f"You tell it to go, {int(go)} times to {int(stop or 0)}, and then you don’t let it. You cut into one run in {round(100.0 / cuts)}."})
+        add("leash", f"You tell it to go, {int(go)} times to {int(stop or 0)}.", f"And then you don’t let it: you cut into one run in {round(100.0 / cuts)}.")
     elif stop and go is not None and stop > go and cuts is not None and cuts < 3.0:
-        out.append({"id": "leash", "line": f"You said stop here {int(stop)} times and go {int(go)}. Then you left it alone anyway."})
+        add("leash", f"You said stop here {int(stop)} times and go {int(go)}.", "Then you left it alone anyway.")
 
     unans, back = _num(m, "unanswered_pct"), _num(m, "resurfaced_nonclean_pct")
     if unans is not None and unans >= 30 and back is not None:
+        setup = f"{unans:.0f}% of what your agents asked you got no answer."
         if back >= 50:
-            out.append({"id": "asks", "line": f"{unans:.0f}% of what your agents asked you got no answer. You did come back to {back:.0f}% of the ones you skipped."})
+            add("asks", setup, f"You did come back to {back:.0f}% of the ones you skipped.")
         elif back < 25:
-            out.append({"id": "asks", "line": f"{unans:.0f}% of what your agents asked you got no answer. You came back to {back:.0f}% of those. They are still waiting."})
+            add("asks", setup, f"You came back to {pct(back)} of those. The rest are still waiting.")
 
     skim, tried = fv.get("skim_pct"), fv.get("tried_pct")
     if skim is not None and skim >= 25 and tried is not None:
-        tail = f"At least you try it: {tried:.0f}% of your replies say so." if tried >= 8 else f"You don’t try it either: {tried:.0f}%."
-        out.append({"id": "reading", "line": f"{skim:.0f}% of your replies came faster than the output could be read. {tail}"})
+        setup = f"{skim:.0f}% of your replies came faster than the output could be read."
+        add("reading", setup, f"At least you try it: {tried:.0f}% of your replies say so." if tried >= 8 else f"You don’t often say you tried it, either: {pct(tried)}.")
 
     night, morning = _num(ch, "night_pct"), _num(ch, "morning_pct")
     if night is not None and morning is not None and night >= 25 and morning < 5:
-        out.append({"id": "hours", "line": f"{night:.0f}% of your prompts are sent after 22:00 and {morning:.0f}% before 11:00. At least it’s consistent."})
+        add("hours", f"{night:.0f}% of your prompts are sent after 22:00. Mornings get {pct(morning)}.", "At least it’s consistent.")
     return out

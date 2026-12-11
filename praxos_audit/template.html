@@ -91,7 +91,7 @@ h3{font:600 22px/28px Plex}
 .side{display:grid;min-height:0}.side>div{grid-area:1/1;min-height:0;transition:opacity .26s ease-out,transform .26s ease-out,visibility 0s}.vis{display:flex;flex-direction:column;justify-content:center;gap:14px}.vis img{width:124%;margin:0 -12%;max-height:100%;object-fit:contain}.vis .me{font-size:clamp(20px,1.9vw,26px);line-height:1.35;font-weight:500;max-width:100%}.vis .num{font-size:clamp(56px,7.2vw,112px)}.vis.portrait{overflow:hidden}.vis .num.long{font-size:clamp(44px,4.6vw,72px)}
 .long{opacity:0;transform:translateY(16px);visibility:hidden;overflow:auto;align-self:center;max-height:100%;font-size:16px;line-height:24px}.long p+p{margin-top:12px}.more .long{opacity:1;transform:none;visibility:visible}.more .vis{opacity:0;transform:translateY(-16px);visibility:hidden}
 .share{display:grid;grid-template-columns:min(320px,calc((100vh - 130px)*.5625)) minmax(0,1fr);gap:56px;align-items:center}.share canvas{width:100%;display:block;border-radius:12px;border:1px solid var(--ls)}
-.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:500px;width:100%}.pick button{border:0;background:none;padding:0;border-radius:12px}.pick [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:380px;width:100%}.pick button{border:0;background:none;padding:0;border-radius:12px}.pick [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .gap{margin-top:14px}.small{font-size:16px}.prompt{border:1px solid var(--ls);background:var(--desk);border-radius:12px;padding:14px 20px;font:400 18px/26px PlexMono}.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}.tip{background:var(--paper);color:var(--ink);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:10px}.tip p{font-size:16px;line-height:25px;color:var(--ink2)}.tip p b{color:var(--ink);font-weight:600}.tips.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.tips.n1{grid-template-columns:minmax(0,620px)}
 #details{position:fixed;inset:0 0 0 auto;margin:0;width:min(560px,100vw);max-width:none;height:100dvh;max-height:none;border:0;border-left:1px solid #e4e5e7;padding:24px 28px 48px;overflow:auto;background:#fff;color:#101216;font-size:16px;line-height:25px}#details::backdrop{background:rgba(16,18,22,.32)}
@@ -323,9 +323,8 @@ function pickGuess(g) {
   const s = $('s-guess'); s.classList.remove('on'); void s.offsetWidth; s.classList.add('on');
 }
 function compare(id) {
-  const t = typeOf(id), same = t.habits.filter((h, i) => h === ME.habits[i]).length;
-  const line = id === S.id ? 'This is you.' : id === S.best.id ? 'Your best match. ' + S.best.line.you : id === S.clash.id ? 'Your clash. ' + S.clash.line.you
-    : same === 3 ? 'You work almost the same way. You will agree quickly and miss the same things.' : same === 2 ? 'Half the same, half different. You cover for each other.' : 'Near opposites. Split the work and stay out of each other’s way.';
+  const t = typeOf(id);
+  const line = id === S.id ? 'This is you. ' + S.pairs[id] : id === S.best.id ? 'Your best match. ' + S.best.line.you : id === S.clash.id ? 'Your clash. ' + S.clash.line.you : S.pairs[id];
   return `<div class="top"><img class="art" src="${ART.small[id]}" alt=""><h2>${esc(t.name)}</h2></div><p class="sub">${esc(t.def)}</p><p class="lead">${esc(line)}</p>${id === S.id ? '' : `<div class="same"><i></i><b>You</b><b>${esc(t.name)}</b>${t.habits.map((h, i) => `<i>${h === ME.habits[i] ? icon('tick', 20) : ''}</i><span>${ME.habits[i]}</span><span>${h}</span>`).join('')}</div>`}<button class="btn s" data-back>Back to your match</button>`;
 }
 function pickType(id) {
@@ -555,7 +554,7 @@ $('ask').onclick = e => { if (e.target.dataset.tell) { guessed = +e.target.datas
 $('zl').onclick = () => turn(card - 1); $('zr').onclick = () => turn(card + 1); $('see').onclick = () => show('why');
 
 /* ---------------------------------------------------------------- saving and sharing */
-const PICK = usable(['Type', 'Word', 'Guess', S.quote ? 'Quote' : 'Volume']);
+const PICK = usable(['Type', 'Word', 'Guess']);
 let chosen = 0;
 const phone = matchMedia('(pointer:coarse)').matches && !!navigator.canShare;
 function choose(i) {

@@ -7,6 +7,7 @@ one ({"you": ..., "named": ...}); they never say "I". The caption is the one tex
 
 import re
 
+from .pairs import pair_line
 from .research_catalog import ARCHETYPE_ORDER, ARCHETYPES, LINKS
 
 HABITS = {  # letter: (habit, its opposite, phrase used in the definition)
@@ -386,6 +387,7 @@ def build_story(report):
         "word": _word(report), "hours": _hours(report), "guess": _guess(report), "asks": _asks(report, sampled), "verdict": _verdict(report, sampled),
         "axes": _axes(report),
         "best": {"id": comp["best_match_id"], "name": ARCHETYPES[comp["best_match_id"]]["name"], "line": {"you": best_line}},
+        "pairs": {t: pair_line(code, ARCHETYPES[t]["code"]) for t in ARCHETYPE_ORDER},
         "clash": {"id": comp["clash_with_id"], "name": ARCHETYPES[comp["clash_with_id"]]["name"], "line": {"you": clash_line}},
     }
     s["reading"] = _reading(report, s["verdict"])

@@ -29,6 +29,6 @@ setTimeout(async () => {
     R.requests = performance.getEntriesByType('resource').filter(e => /^http/.test(e.name)).length;
   } catch (e) { R.exception = String(e && e.stack || e); }
   R.errors = window.__errs;
-  R.ok = !R.exception && !R.errors.length && R.ready && R.dots && R.everySceneReached && R.back && R.home && R.oneVisible && R.types === 16 && R.typeBack && R.readMore && !R.cards.join().includes('BLANK') && R.detailsOpen && R.detailsClosed && R.copied.every(Boolean) && R.downloads.length === 1 && R.linkedin && R.cards.length === 4 && !R.badWords && !R.requests && (R.sendAsks === undefined || (R.sendAsks && R.sendCancelled));
+  R.ok = !R.exception && !R.errors.length && R.ready && R.dots && R.everySceneReached && R.back && R.home && R.oneVisible && R.types === 16 && R.typeBack && R.readMore && !R.cards.join().includes('BLANK') && R.detailsOpen && R.detailsClosed && R.copied.every(Boolean) && R.downloads.length === 1 && R.linkedin && R.cards.length === 3 && !R.badWords && !R.requests && (R.sendAsks === undefined || (R.sendAsks && R.sendCancelled));
   const pre = document.createElement('pre'); pre.id = '__test'; pre.textContent = '@@@' + JSON.stringify(R) + '@@@'; document.body.appendChild(pre);
 }, 500);

@@ -209,6 +209,7 @@ class TestSendingNumbers(unittest.TestCase):
         self.assertEqual(len(lines), 1)
         row = json.loads(lines[0])
         self.assertEqual(set(row), {"day", "payload"})
+        self.assertEqual(row["payload"]["sessions"], {"claude": 1})
         self.assertNotIn("fix item", lines[0])
         self.assertTrue(json.load(open(os.path.join(work, "p.json")))["numbers_sent"])
         self.assertIn("were sent to Praxos the day this page was built", open(os.path.join(work, "p.html"), encoding="utf-8").read())

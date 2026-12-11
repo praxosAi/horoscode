@@ -8,7 +8,7 @@ import sys
 import time
 
 from . import guide
-from .adapters import TOOLS, discover_sessions, keep_own_sessions, local_tz_name, pick_sessions
+from .adapters import TOOLS, detect_format, discover_sessions, keep_own_sessions, local_tz_name, pick_sessions
 from .ingest import build_seed_cohort, load_audit_report
 from .render import write_html
 
@@ -197,8 +197,12 @@ def main(argv=None):
     )
 
     report["session"]["tz"] = (tz_name if tz_name != "local" else "local") if args.jsonl else None
-    if sources:
-        report["session"]["sources"] = sources
+    by_tool = sources
+    if args.jsonl and not by_tool:
+        found_tools = [detect_format(p) for p in args.jsonl]
+        by_tool = {t: found_tools.count(t) for t in TOOLS if t in found_tools}
+    if by_tool:
+        report["session"]["sources"] = by_tool
     if args.name:
         report["person_name"] = args.name
     saved = _saved()

@@ -110,6 +110,34 @@ class TestStory(unittest.TestCase):
             self.assertTrue(all(q[1] >= 0 for q in a["squares"]))
             self.assertLessEqual(abs(a["unanswered"] - vals[3]), 0.5)
 
+    def test_jokes_fit_the_numbers_they_are_about(self):
+        from praxos_audit.scoring import build_tensions
+
+        def please(pol, soft):
+            out = build_tensions({"metrics": {"human_count": 100}, "prompt_fingerprint": {"politeness_pct": pol, "soft_ask_pct": soft, "soft_ask_phrase": "could you"}})
+            return out[0]["line"] if out else None
+
+        self.assertEqual(please(0.5, 10), "You say please in under 1% of your prompts. At least you say “could you”: 10%.")
+        self.assertIn("even less", please(3.1, 2.1))
+        self.assertIsNone(please(2.0, 2.8))  # "even less" would be false
+        self.assertIsNone(please(20, 10))
+        jokes = build_tensions({"facet_values": {"go": 169, "stop": 20, "cuts_per_100": 5.2, "skim_pct": 30, "tried_pct": 2}, "chronotype": {"night_pct": 30, "morning_pct": 1}})
+        self.assertEqual([j["id"] for j in jokes], ["leash", "reading", "hours"])
+
+    def test_every_matchup_has_its_own_line_from_both_sides(self):
+        from praxos_audit.pairs import PAIRS, SELF, pair_line
+        from praxos_audit.research_catalog import ARCHETYPE_ORDER, ARCHETYPES
+        from praxos_audit.story import TYPE_LINES
+
+        codes = [ARCHETYPES[t]["code"] for t in ARCHETYPE_ORDER]
+        self.assertEqual((len(PAIRS), len(SELF)), (120, 16))
+        lines = [pair_line(a, b) for a in codes for b in codes]
+        self.assertFalse([x for x in lines if "{" in x or re.search(r"(^|\. )(you|they|your|their) ", x)])
+        self.assertEqual(len(set(PAIRS.values()) | set(SELF.values())), 136)
+        self.assertFalse(set(lines) & {x for t in TYPE_LINES.values() for x in t})
+        self.assertEqual(pair_line("HBCF", "HSCF"), "Fast talkers, both of you. They stick to the subject. You change it.")
+        self.assertEqual(pair_line("HSCF", "HBCF"), "Fast talkers, both of you. You stick to the subject. They change it.")
+
     def test_saved_images_never_speak_in_the_first_person(self):
         import re
 
