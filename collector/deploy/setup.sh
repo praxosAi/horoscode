@@ -71,6 +71,8 @@ cat > /etc/nginx/conf.d/praxos-audit-limit.conf <<'NGX'
 # 2 a minute per address (2,880 a day) stays under the daily cap of 5,000, so one address cannot use it up.
 # Held in memory only: about 16,000 addresses per megabyte, forgotten when nginx restarts.
 limit_req_zone $binary_remote_addr zone=audit_submit:5m rate=2r/m;
+# Looking up a friend's code: 30 a minute per address, so guessing codes (31^8 of them) gets nowhere.
+limit_req_zone $binary_remote_addr zone=audit_lookup:5m rate=30r/m;
 NGX
 
 cat > /etc/nginx/sites-available/praxos-audit <<NGX
@@ -88,6 +90,16 @@ server {
         proxy_set_header Host \$host;   # deliberately no X-Forwarded-For: the app never learns the address
     }
     location = /health { proxy_pass http://127.0.0.1:8787; }
+    location = /stats {
+        limit_req zone=audit_lookup burst=10 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8787;
+    }
+    location ^~ /compare/ {
+        limit_req zone=audit_lookup burst=10 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8787;
+    }
     location / { return 404; }
 }
 NGX

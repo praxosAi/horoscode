@@ -5,10 +5,9 @@
 LINKS = {
     "praxos": "https://praxos.ai",
     "audit": "https://praxos.ai/audit",
-    # What the cards print. A URL, because there will be several ways to install and no single command.
+    # The address printed on every card and in the caption: the landing page, which lists every way to run it.
     "run_command": "praxos.ai/audit",
-    "hashtag": "#Horoscode",
-    # Where the page offers to send the numbers, only if the person presses the button. Empty = no button.
+    # Where a run sends the numbers block (unless the person says no) and where /stats lives. Empty = never send.
     "submit_url": "https://audit-collect.praxos.ai/submit",
     "product_name": "Horoscode",  # change here to rename everywhere
     "byline": "by Praxos",

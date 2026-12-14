@@ -80,6 +80,9 @@ def main(argv=None):
         except Exception:
             pass
     args = parse_args(argv)
+    from .telemetry import set_live_cohort
+
+    set_live_cohort(None)  # one run, one comparison
 
     if args.build_cohort:
         from .telemetry import MIN_COHORT, build_cohort, read_submissions
@@ -149,6 +152,15 @@ def main(argv=None):
         elif mode in ("light", "full"):
             guided, args.prepare_deep, args.light = True, DEEP_DIR, mode == "light"
 
+    if args.send:  # the person agreed to share, so compare them with everyone who has
+        from .telemetry import MIN_COHORT, fetch_stats, set_live_cohort
+
+        stats = fetch_stats()
+        if stats:
+            set_live_cohort(stats)
+            if stats["n"] >= MIN_COHORT:
+                print(f"Comparing you with {stats['n']} shared runs.")
+
     if args.prepare_deep:
         if not args.jsonl:
             print("error: --prepare-deep works on raw sessions (no source, or --jsonl)", file=sys.stderr)
@@ -203,6 +215,10 @@ def main(argv=None):
         by_tool = {t: found_tools.count(t) for t in TOOLS if t in found_tools}
     if by_tool:
         report["session"]["sources"] = by_tool
+    from .telemetry import live_cohort
+
+    if live_cohort():
+        report["comparison"] = live_cohort()
     if args.name:
         report["person_name"] = args.name
     saved = _saved()
@@ -228,19 +244,23 @@ def main(argv=None):
         with open(args.numbers_out, "w", encoding="utf-8") as fh:
             json.dump(build_numbers(report), fh, indent=1)
 
-    from .telemetry import build_numbers, mark_sent, send_numbers, sent_today
+    from .telemetry import build_numbers, identity, mark_sent, send_numbers, sent_today, show_code
 
+    ident = identity(create=bool(args.send))
     if args.send and sent_today():
         report["numbers_sent"] = True
         print("Your numbers already went to Praxos today, so they were not sent again.")
     elif args.send:
-        ok, why = send_numbers(build_numbers(report))
+        ok, why = send_numbers(build_numbers(report), ident=ident)
         report["numbers_sent"] = ok
         if ok:
             mark_sent()
         print("Sent your numbers to Praxos. Thank you." if ok else f"Your numbers were not sent: {why}. The page has a Send button under Details.")
     elif args.send is None and sources:
         print("Your numbers stayed on this computer. To share them, add --send, or use the button under Details.")
+    if ident and ident.get("registered"):
+        report["share_code"] = show_code(ident["code"])
+        print(f"Your code for comparing with friends: {report['share_code']}")
 
     if args.json_out:
         jdir = os.path.dirname(os.path.abspath(args.json_out))

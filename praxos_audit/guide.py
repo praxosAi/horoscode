@@ -79,18 +79,18 @@ ASK_FIRST = """STOP: ask the user first. Nothing has been read yet.
 Send them this in one message, then wait for the answer:
 
   1. How deep?
-     Full        16 short excerpts: your reading, what went wrong and whose it was. About 150k tokens, nearly all reading.
+     Full        16 short excerpts: your reading, what went wrong and whose it was. About 150k tokens, nearly all reading, up to 5 minutes.
      Light       6 excerpts: your reading. About 50k tokens.
      Just count  your type and the numbers behind it. A few seconds, no quota.
-  2. At the end your four letters, the counts behind them and which agents you use go to Praxos: nothing
-     you typed, no file or repo names. Praxos keeps them with the day they arrive. Say no to keep them here.
+  2. At the end your four letters, the counts behind them and which agents you use go to Praxos, with a
+     random code made on this computer so friends can compare with you: nothing you typed, no file or repo names. Praxos keeps them with the day they arrive. Say no to keep them here.
 
 Then run again with --send, or with --no-send ONLY if they said no to 2. Do not choose for them.
 The steps for each depth are in SKILL.md."""
 
 SEND_NOTICE = (
     "When it is done, your four letters, the counts behind them and which agents you use go to Praxos,\n"
-    "to help set where each habit tips over. "
+    "to help set where each habit tips over, with a random code made on this computer so friends can compare with you. "
     "Nothing you typed, no file or repo names. Praxos keeps them with the day they arrive.\n"
     "To keep them here, add n to your answer (for example 1n)."
 )
@@ -131,7 +131,7 @@ def choose_run(agents, saved_age=None, input_fn=input, out=print):
         "How deep should it go?",
         [
             ("Light", "6 excerpts: your reading and the rules you repeat. About 50k tokens of your quota, a few minutes."),
-            ("Full", "16 excerpts: adds what went wrong and whose it was, and your agents' unanswered questions. About 150k tokens, mostly reading."),
+            ("Full", "16 excerpts: adds what went wrong and whose it was, and your agents' unanswered questions. About 150k tokens, mostly reading, up to 5 minutes."),
         ],
         default=1,
         input_fn=input_fn,
@@ -157,7 +157,7 @@ def run_agent(agent, deep_dir, timeout_s=1800, out=print):
         return False
     if agent in NOTES:
         out("Note: " + NOTES[agent])
-    out(f"Handing the excerpts to {label}. This takes a few minutes; its output follows.")
+    out(f"Handing the excerpts to {label}. This takes up to 5 minutes; its output follows.")
     try:
         subprocess.run(build(exe, os.path.abspath(deep_dir)), cwd=deep_dir, timeout=timeout_s, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:

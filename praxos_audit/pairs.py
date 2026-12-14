@@ -162,6 +162,28 @@ SELF = {
 }
 
 
+def _plural(name):
+    return (name[4:] if name.startswith("The ") else name) + "s"
+
+
+def pair_line_for_card(mine, theirs, names):
+    """The pair's line for a shared image, which both people read: type names in the plural instead of you and they.
+
+    Plural names take the same verb forms as "you" and "they", so every line stays grammatical. `names` maps a code to
+    its type name.
+    """
+    if mine == theirs:
+        return SELF[mine]
+    key = f"{mine} {theirs}"
+    first, second = (mine, theirs) if key in PAIRS else (theirs, mine)
+    text = PAIRS[f"{first} {second}"]
+    for letter, code in (("a", first), ("b", second)):
+        plural = _plural(names[code])
+        for case, word in (("", plural), ("s", plural + "’"), ("o", plural)):
+            text = text.replace("{" + letter.upper() + case + "}", word).replace("{" + letter + case + "}", word)
+    return text
+
+
 def pair_line(mine, theirs):
     """How the reader (type code `mine`) works with a `theirs`, or with another of their own kind."""
     if mine == theirs:

@@ -12,6 +12,7 @@ from .story import all_types, build_story
 HERE = os.path.dirname(__file__)
 TEMPLATE_PATH = os.path.join(HERE, "template.html")
 SMALL_DIR = os.path.join(HERE, "assets", "archetypes")
+DUO_DIR = os.path.join(os.path.dirname(__file__), "assets", "archetypes_duo")
 CARD_DIR = os.path.join(HERE, "assets", "archetypes_card")
 FONT_DIR = os.path.join(HERE, "assets", "fonts")
 FONTS = [("Plex", w, f"plex-sans-{w}.woff2") for w in (400, 500, 600, 700)] + [("PlexMono", 400, "plex-mono-400.woff2")]
@@ -38,6 +39,8 @@ def _art(story):
         "bust": {tid: card(tid, "bust_tall") for tid in {story["id"], story["best"]["id"]}},
         "ink": card(story["id"], "ink_white"),
         "small": {tid: _data_uri(os.path.join(SMALL_DIR, f"{tid}.jpg"), "image/jpeg") for tid in ARCHETYPE_ORDER},
+        # line art at a size that prints well on the matchup card, for any pair the reader picks
+        "duo": {tid: _data_uri(p, "image/jpeg") for tid in ARCHETYPE_ORDER if os.path.exists(p := os.path.join(DUO_DIR, f"{tid}.jpg"))},
     }
 
 
@@ -58,6 +61,7 @@ def render_html(report):
     report = dict(report, numbers=build_numbers(report))  # always rebuilt, so late changes to the report are reflected
     story = build_story(report)
     story["links"]["submit_url"] = os.environ.get("PRAXOS_AUDIT_SUBMIT_URL", LINKS.get("submit_url", ""))
+    story["links"]["compare_url"] = story["links"]["submit_url"].rsplit("/", 1)[0] + "/compare" if story["links"]["submit_url"] else ""
     parts = {
         "__PAGE_TITLE__": html_escape(f"{LINKS['product_name']}: {story['type']}"),
         "__PRODUCT__": html_escape(LINKS["product_name"]),

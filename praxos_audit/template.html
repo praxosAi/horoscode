@@ -69,6 +69,24 @@ h3{font:600 22px/28px Plex}
 .pin>div{width:100%;display:grid;align-items:center}.pin>div>*{grid-area:1/1;transition:opacity .28s ease-out,transform .28s ease-out}
 .pin .a{opacity:0;transform:translateY(16px);pointer-events:none}.pin.go .a{opacity:1;transform:none;pointer-events:auto}.pin.go .q{opacity:0;transform:translateY(-16px)}.pin .q h1{max-width:12em;margin:0 auto;text-align:center}
 .hero-art{height:min(68vh,680px);max-width:100%;object-fit:contain;margin:0 auto}
+.rank{font-size:14px;line-height:20px;color:var(--ink3);margin-top:-2px}.eyebrow .share-of{margin-left:12px;padding-left:12px;border-left:1px solid var(--ls)}
+.pxl{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px 20px;border:1px solid var(--ls);border-radius:12px}.pxl svg{flex:none}.pxl p{flex:1;min-width:0;font-size:17px;line-height:25px;color:var(--ink)}.pxl .btn{flex:none}
+@media(max-width:760px){.pxl{flex-wrap:wrap}.pxl p{flex-basis:calc(100% - 56px)}}
+.fmt{display:flex;gap:8px}.fmt [aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#duo{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:0;border-radius:16px;padding:20px 24px 24px;background:var(--paper);color:var(--ink);overflow:auto}#duo::backdrop{background:#10121666}#duo canvas{display:block;width:100%;max-width:380px;margin:12px auto;border-radius:12px;border:1px solid var(--ls)}
+#friend{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:0;border-radius:16px;padding:20px 24px 24px;background:var(--paper);color:var(--ink);overflow:auto}#friend::backdrop{background:#10121666}#friend .dh h2{font:700 24px/30px Plex}
+#friend-me,.fcode,#friend-out{display:grid;gap:8px;margin-top:16px}.mycode{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mycode b{font:500 28px/1 PlexMono,ui-monospace,monospace;letter-spacing:.08em;color:var(--cobalt)}.fcode label{font-size:15px;font-weight:600}.fcode>div{display:flex;gap:8px}.fcode input{flex:1;min-width:0;font:500 18px/1 PlexMono,ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--desk);border:1px solid var(--ls);border-radius:8px;padding:10px 12px}
+.fres{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;border-top:1px solid var(--ls);padding-top:14px}.fres img{width:72px;height:72px;border-radius:12px;background:#fff}.fres h3{font:600 20px/26px Plex}.fres p{font-size:15px;color:var(--ink2)}.fline{font-size:18px;line-height:27px;font-weight:600}.flet{display:flex;gap:16px;font:500 15px/1.6 PlexMono,ui-monospace,monospace;color:var(--ink2)}.flet b{color:var(--cobalt);font-weight:500}
+#vs{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:16px;padding:20px 28px 28px;background:var(--paper);color:var(--ink);overflow:auto}#vs::backdrop{background:#10121680}#vs .dh h2{font:700 24px/30px Plex}
+#vs section{border-top:1px solid var(--ls);padding:18px 0;display:grid;gap:10px}#vs .names{display:grid;grid-template-columns:1fr 1fr;gap:12px}#vs label{display:grid;gap:4px;font-size:14px;color:var(--ink2)}#vs input{font:inherit;font-size:16px;color:var(--ink);background:var(--desk);border:1px solid var(--ls);border-radius:8px;padding:8px 10px;min-width:0}
+#vs canvas{display:block;width:100%;max-width:400px;margin:4px auto;border-radius:12px;border:1px solid var(--ls)}.vhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;padding:8px 0 18px}.vhead figure{margin:0;display:grid;gap:8px;justify-items:center;text-align:center}.vhead img{width:100%;max-width:220px;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply}.vhead figcaption b{display:block;font-size:20px}.vhead figcaption span{font-size:15px;color:var(--ink2)}.vhead em{font-style:normal;font-size:40px;color:var(--ink3);align-self:center}
+.vbig{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}.vbig strong{font:700 clamp(56px,9vw,88px)/1 Plex;color:var(--cobalt);letter-spacing:-.02em}.vbig h3{font:700 clamp(22px,3vw,30px)/1.2 Plex;flex:1;min-width:12em}
+.vbar{display:grid;grid-template-columns:52px 1fr 64px;align-items:center;gap:10px;font-size:15px}.vbar i{display:block;height:14px;border-radius:7px;background:var(--cobalt);width:var(--w);transition:width .5s ease-out}.vbar.them i{background:var(--ink3)}.vbar b{font-variant-numeric:tabular-nums;text-align:right}.vbar span{color:var(--ink2)}
+.vrow{display:grid;gap:6px}.vrow h4{font:600 18px/1.3 Plex}.vrow h4 span{color:var(--cobalt);margin-left:6px}
+.tug{display:grid;grid-template-columns:120px 1fr 120px;align-items:center;gap:12px;font-size:14px;color:var(--ink2)}.tug span:last-child{text-align:right}.track{position:relative;height:6px;border-radius:3px;background:var(--fill)}.track i,.key i{position:absolute;top:50%;left:var(--x);width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid var(--paper)}.track .pa,.key .pa{background:var(--cobalt)}.track .pb,.key .pb{background:var(--ink3)}
+.key{margin-left:12px}.key i{position:relative;display:inline-block;top:auto;left:auto;width:12px;height:12px;margin:0 4px 0 10px;border:0;vertical-align:-1px}
+@media(max-width:560px){.tug{grid-template-columns:84px 1fr 84px;font-size:13px}#vs{padding:16px}}
+#duo .dh h2{font:700 24px/30px Plex}#duo .names{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 14px}#duo label{display:grid;gap:4px;font-size:14px;color:var(--ink2)}#duo input{font:inherit;font-size:16px;color:var(--ink);background:var(--desk);border:1px solid var(--ls);border-radius:8px;padding:8px 10px;min-width:0}#duo .acts{flex-wrap:wrap}
 .eyebrow{font-size:15px;line-height:20px;color:var(--ink2);margin:0 0 -8px}.eyebrow b{font-family:PlexMono,ui-monospace,Menlo,monospace;font-weight:400;letter-spacing:.18em;color:var(--cobalt);margin-left:8px}
 .code4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ls);border-radius:12px;overflow:hidden;width:100%;background:var(--paper)}.code4 button{background:none;border:0;border-left:1px solid var(--ls);border-radius:0;padding:10px 14px 12px;text-align:left;color:inherit;font:inherit;display:block;min-width:0}.code4 button:first-child{border-left:0}.code4 button{transition:background .15s}.code4 button:hover{background:var(--desk)}.code4 button:focus-visible{outline:2px solid var(--cobalt);outline-offset:-2px}
 .code4 b{display:block;font-weight:700;font-size:34px;line-height:36px;white-space:nowrap;color:var(--cobalt);overflow:hidden;text-overflow:ellipsis}.code4 b i{font-style:normal;font-weight:500;font-size:15px;letter-spacing:.01em;color:var(--ink);margin-left:-1px}.code4 span{display:block;font-size:16px;line-height:22px;font-weight:600;margin-top:4px}.code4 small{display:block;font-size:13px;line-height:18px;color:var(--ink3);margin-top:2px}
@@ -140,6 +158,9 @@ h3{font:600 22px/28px Plex}
 <main id="m"></main>
 <nav id="dots" aria-label="Sections"></nav>
 <dialog id="details" class="t-light" aria-label="Details"></dialog>
+<dialog id="friend" class="t-sky" aria-label="Compare with a friend"><div class="dh"><h2>Compare with a friend</h2><button class="btn s" id="friend-shut">Close</button></div><div id="friend-me"></div><form id="friend-form" class="fcode"><label for="friend-code">Your friend’s code</label><div><input id="friend-code" maxlength="12" autocomplete="off" spellcheck="false" placeholder="7K2M-QX4P"><button class="btn" type="submit">Compare</button></div><p class="sub small">This asks Praxos for that code’s type and four letters. Nothing of yours is sent.</p></form><div id="friend-out" aria-live="polite"></div></dialog>
+<dialog id="vs" class="t-sky" aria-label="You and your friend"><div class="dh"><h2>You and your friend</h2><button class="btn s" id="vs-shut">Close</button></div><div id="vs-body"></div><section class="vshare"><p class="sub small">Share it</p><div class="names"><label>Your name <input id="vs-a" maxlength="24" autocomplete="off" placeholder="optional"></label><label>Their name <input id="vs-b" maxlength="24" autocomplete="off" placeholder="optional"></label></div><canvas id="vs-cv" width="1080" height="1350" role="img"></canvas><div class="acts"><button class="btn" id="vs-sv">Save image</button><button class="btn s" id="vs-cp">Copy image</button><button class="btn s" id="vs-px">Post on X</button></div></section></dialog>
+<dialog id="duo" class="t-sky" aria-label="Share this matchup"><div class="dh"><h2>Share this matchup</h2><button class="btn s" id="duo-shut">Close</button></div><canvas id="duo-cv" width="1080" height="1350" role="img"></canvas><div class="names"><label>Your name <input id="duo-a" maxlength="24" autocomplete="off" placeholder="optional"></label><label>Their name <input id="duo-b" maxlength="24" autocomplete="off" placeholder="optional"></label></div><div class="acts"><button class="btn" id="duo-sv">Save image</button><button class="btn s" id="duo-cp">Copy image</button><button class="btn s" id="duo-px">Post on X</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script id="story-data" type="application/json">__STORY_JSON__</script>
 <script id="types-data" type="application/json">__TYPES_JSON__</script>
@@ -208,18 +229,18 @@ const SCENES = {
     const v = S.verdict;
     return ['warm', 'desk pin', `<div><div class="q"><h1>When something went wrong, was it you?</h1></div><div class="a in two"><div><p class="lead">${v.title}</p><div class="num">${v.not_me}%</div><p class="lead">was not on you</p><p class="sub gap">${nf(v.found)} moments, each judged by an agent${v.margin ? `. It is a sample, so give or take ${v.margin} points` : ''}.</p></div>${splitBars()}</div></div>`];
   },
-  type: () => ['light', 'desk pin', `<div><div class="q"><h1>So${S.name ? ', ' + esc(S.name) + '. You' : ', you'} are ${S.article || ''}…</h1></div><div class="a in two"><img class="art hero-art" src="${ART.bust[S.id]}" alt="Portrait of ${esc(S.type)}"><div class="col"><p class="eyebrow">Your type <b>${esc(S.code)}</b></p><h1>${esc(S.type)}</h1><p class="lead">${esc(S.def)}</p>${S.low_sample ? '<p class="sub">Based on very few prompts, so treat this as a first guess.</p>' : ''}<div class="code4">${S.axes.map(q => `<button data-go="why"><b>${q.letter}<i>${esc(q.word.slice(1))}</i></b><span>${q.habit}</span><small>vs ${esc(q.other_word)}</small></button>`).join('')}</div><div class="facts"><div><b>What you are good at</b><p>${esc(S.good_at)}</p></div>${S.next_door ? `<div><b>Who lives next door</b><p>${esc(S.next_door)}</p></div>` : ''}</div></div></div></div>`],
+  type: () => ['light', 'desk pin', `<div><div class="q"><h1>So${S.name ? ', ' + esc(S.name) + '. You' : ', you'} are ${S.article || ''}…</h1></div><div class="a in two"><img class="art hero-art" src="${ART.bust[S.id]}" alt="Portrait of ${esc(S.type)}"><div class="col"><p class="eyebrow">Your type <b>${esc(S.code)}</b>${S.share ? `<span class="share-of">${esc(S.share)}</span>` : ''}</p><h1>${esc(S.type)}</h1><p class="lead">${esc(S.def)}</p>${S.low_sample ? '<p class="sub">Based on very few prompts, so treat this as a first guess.</p>' : ''}<div class="code4">${S.axes.map(q => `<button data-go="why"><b>${q.letter}<i>${esc(q.word.slice(1))}</i></b><span>${q.habit}</span><small>vs ${esc(q.other_word)}</small></button>`).join('')}</div><div class="facts"><div><b>What you are good at</b><p>${esc(S.good_at)}</p></div>${S.next_door ? `<div><b>Who lives next door</b><p>${esc(S.next_door)}</p></div>` : ''}</div></div></div></div>`],
   why: () => {
     const any = S.axes.some(q => q.top.length), more = S.axes.some(q => q.rest.length);
-    return ['calm', '', `<div class="in"><h2 class="r">Why ${esc(S.type)}? Four habits decide it</h2><div class="lg r">${any ? '<span><i class="to"></i>pulls you towards the habit</span><span><i class="off"></i>pulls the other way</span>' : '<span>The bars show how clear each habit is in your sessions.</span>'}${more ? '<button class="btn s" id="allb" aria-expanded="false">Show all signals</button>' : ''}</div><div class="four">${S.axes.map((q, i) => `<article class="hab t-light r" ${late(i * 150)}><span class="pair"><b>${q.letter}</b> / ${q.other_letter}</span><small>${q.question}</small><h3>${q.habit}</h3><div class="big"><i style="width:${q.pct}%"></i><u></u></div><div class="ends"><b>${q.pct}% · ${q.firm}</b><span>${q.other}</span></div>${q.top.length ? signals(q.top) : q.plain ? `<p class="plain">${esc(q.plain)}</p>` : ''}${q.rest.length ? `<div class="fold">${signals(q.rest)}</div>` : ''}</article>`).join('')}</div></div>`];
+    return ['calm', '', `<div class="in"><h2 class="r">Why ${esc(S.type)}? Four habits decide it</h2><div class="lg r">${any ? '<span><i class="to"></i>pulls you towards the habit</span><span><i class="off"></i>pulls the other way</span>' : '<span>The bars show how clear each habit is in your sessions.</span>'}${more ? '<button class="btn s" id="allb" aria-expanded="false">Show all signals</button>' : ''}</div><div class="four">${S.axes.map((q, i) => `<article class="hab t-light r" ${late(i * 150)}><span class="pair"><b>${q.letter}</b> / ${q.other_letter}</span><small>${q.question}</small><h3>${q.habit}</h3><div class="big"><i style="width:${q.pct}%"></i><u></u></div><div class="ends"><b>${q.pct}% · ${q.firm}</b><span>${q.other}</span></div>${q.rank != null ? `<p class="rank">${q.rank >= 50 ? 'More than ' + q.rank + '%' : 'Milder than ' + (100 - q.rank) + '%'} of ${nf(q.rank_n)} runs</p>` : ''}${q.top.length ? signals(q.top) : q.plain ? `<p class="plain">${esc(q.plain)}</p>` : ''}${q.rest.length ? `<div class="fold">${signals(q.rest)}</div>` : ''}</article>`).join('')}</div></div>`];
   },
-  match: () => ['sky', 'full', `<div class="in two"><div class="who" id="who"><div class="col" id="w0"><p class="lead r">You build best with</p><h2 class="r">${esc(S.best.name)}</h2><p class="sub r">${esc(S.best.line.you)}</p><p class="lead gap r">You clash with</p><h2 class="r">${esc(S.clash.name)}</h2><p class="sub r">${esc(S.clash.line.you)}</p><p class="sub small gap r">Pick any type to see how you would work together.</p></div><div class="col off" id="w1" aria-live="polite"></div></div><div class="types map" id="map">${TYPES.map(tile).join('')}</div></div>`],
+  match: () => ['sky', 'full', `<div class="in two"><div class="who" id="who"><div class="col" id="w0"><p class="lead r">You build best with</p><h2 class="r">${esc(S.best.name)}</h2><p class="sub r">${esc(S.best.line.you)}</p><p class="lead gap r">You clash with</p><h2 class="r">${esc(S.clash.name)}</h2><p class="sub r">${esc(S.clash.line.you)}</p><p class="sub small gap r">Pick any type to see how you would work together.</p><button class="btn s gap r" id="friend-open">Compare with a friend</button></div><div class="col off" id="w1" aria-live="polite"></div></div><div class="types map" id="map">${TYPES.map(tile).join('')}</div></div>`],
   reading: () => ['light', '', `<div class="in"><h2 class="r">Your reading</h2><div class="acc" id="acc" style="--n:${S.reading.length}">${S.reading.map((q, i) => `<article class="pn t-${PANEL_THEMES[i]}"><button class="tab" data-panel="${i}"><span>${esc(q.title)}</span></button><div class="body"><div class="col">${q.headline === q.title ? '' : `<small>${esc(q.title)}</small>`}<h3>${esc(q.headline)}</h3><p>${esc(q.short)}</p><button class="btn s" data-more aria-expanded="false">Read more</button></div><div class="side"><div class="vis ${q.visual.kind}">${q.visual.kind === 'portrait' && PANEL_THEMES[i] === 'fantasy' ? '' : visual(q.visual)}</div><div class="long" tabindex="-1">${q.text.map(p => `<p>${esc(p)}</p>`).join('')}</div></div></div></article>`).join('')}</div></div>`],
   invite: () => ['light', 'full', `<div class="in two"><div class="col"><h2 class="r">There is more in your sessions</h2><p class="lead r">Counting can tell you your type. Your own agent can tell you why.</p><p class="sub r">It reads a few short excerpts and writes your reading, using your own words. The light pass reads 6 excerpts and takes a few minutes. The full pass reads 16, uses around 150k tokens, and also works out whose fault things were.</p><p class="prompt r">${esc(S.invite)}</p><button class="btn" data-copy="invite">Copy the prompt</button><p class="sub small">Paste it into the agent that made this page.</p></div><img class="art hero-art" src="${ART.ink}" alt=""></div>`],
-  share: () => ['ocean', '', `<div class="in share"><canvas id="big" width="1080" height="1920" role="img"></canvas><div class="col"><h2>Post your type</h2><p class="sub">Pick a card. Each one is a story image, ready for Instagram.</p><div class="pick" id="pick"></div><p class="sub small" id="careful" hidden>These are your own words. Check this one before you post it.</p><div class="acts"><button class="btn" id="sv">Save image</button><button class="btn s" id="cp">Copy image</button><button class="btn s" data-copy="caption">Copy caption</button><button class="btn s" id="px">Post on X</button><button class="btn s" id="li">Post on LinkedIn</button></div></div></div>`],
+  share: () => ['ocean', '', `<div class="in share"><canvas id="big" width="1080" height="1920" role="img"></canvas><div class="col"><h2>Post your type</h2><p class="sub">Pick a card and a shape: a story for Instagram, or a feed post for X and LinkedIn.</p><div class="pick" id="pick"></div><div class="fmt" role="group" aria-label="Shape"><button class="btn s" data-fmt="story" aria-pressed="true">Story 9:16</button><button class="btn s" data-fmt="feed" aria-pressed="false">Feed 4:5</button></div><p class="sub small" id="careful" hidden>These are your own words. Check this one before you post it.</p><div class="acts"><button class="btn" id="sv">Save image</button><button class="btn s" id="cp">Copy image</button><button class="btn s" data-copy="caption">Copy caption</button><button class="btn s" id="px">Post on X</button><button class="btn s" id="li">Post on LinkedIn</button></div></div></div>`],
   tips: () => {
     const n = S.tips.length;
-    return ['light', '', `<div class="in"><h2>Want an even smoother month?</h2><p class="sub gap">${n === 1 ? 'One small idea, picked from how you already work.' : `${n === 2 ? 'Two' : 'Three'} small ideas, picked from how you already work. Take one or none.`}</p><div class="tips n${n}">${S.tips.map((q, i) => `<article class="tip t-${['calm', 'sky', 'cute'][i]}">${icon(q.id, 32)}<h3>${esc(q.title)}</h3><p>${esc(q.idea)}</p><p><b>With Praxos</b> · ${esc(q.praxos)}</p></article>`).join('')}</div><p class="sub small gap"><a href="${esc(S.links.praxos)}" target="_blank" rel="noopener">See Praxos</a></p></div>`];
+    return ['light', '', `<div class="in"><h2>Want an even smoother month?</h2><p class="sub gap">${n === 1 ? 'One small idea, picked from how you already work.' : `${n === 2 ? 'Two' : 'Three'} small ideas, picked from how you already work. Take one or none.`}</p><div class="tips n${n}">${S.tips.map((q, i) => `<article class="tip t-${['calm', 'sky', 'cute'][i]}">${icon(q.id, 32)}<h3>${esc(q.title)}</h3><p>${esc(q.idea)}</p><p><b>With Praxos</b> · ${esc(q.praxos)}</p></article>`).join('')}</div><div class="pxl"><svg width="40" height="40" viewBox="0 0 240 240" aria-hidden="true"><rect width="240" height="240" rx="60" fill="#101216"/><use href="#mark"/></svg><p>${esc(S.praxos_line)}</p><a class="btn s" href="${esc(S.links.praxos)}" target="_blank" rel="noopener">See Praxos</a></div></div>`];
   }
 };
 $('m').innerHTML = S.scenes.map(s => { const [theme, cls, html] = SCENES[s.id](); return `<section class="s t-${theme} ${cls}" id="s-${s.id}" data-theme="${theme}" aria-label="${esc(s.name)}">${html}</section>`; }).join('');
@@ -325,7 +346,7 @@ function pickGuess(g) {
 function compare(id) {
   const t = typeOf(id);
   const line = id === S.id ? 'This is you. ' + S.pairs[id] : id === S.best.id ? 'Your best match. ' + S.best.line.you : id === S.clash.id ? 'Your clash. ' + S.clash.line.you : S.pairs[id];
-  return `<div class="top"><img class="art" src="${ART.small[id]}" alt=""><h2>${esc(t.name)}</h2></div><p class="sub">${esc(t.def)}</p><p class="lead">${esc(line)}</p>${id === S.id ? '' : `<div class="same"><i></i><b>You</b><b>${esc(t.name)}</b>${t.habits.map((h, i) => `<i>${h === ME.habits[i] ? icon('tick', 20) : ''}</i><span>${ME.habits[i]}</span><span>${h}</span>`).join('')}</div>`}<button class="btn s" data-back>Back to your match</button>`;
+  return `<div class="top"><img class="art" src="${ART.small[id]}" alt=""><h2>${esc(t.name)}</h2></div><p class="sub">${esc(t.def)}</p><p class="lead">${esc(line)}</p>${id === S.id ? '' : `<div class="same"><i></i><b>You</b><b>${esc(t.name)}</b>${t.habits.map((h, i) => `<i>${h === ME.habits[i] ? icon('tick', 20) : ''}</i><span>${ME.habits[i]}</span><span>${h}</span>`).join('')}</div>`}<div class="acts"><button class="btn" data-duo="${id}">Share this matchup</button><button class="btn s" data-back>Back to your match</button></div>`;
 }
 function pickType(id) {
   [...$('map').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.t === id));
@@ -340,6 +361,7 @@ document.addEventListener('click', e => {
   if (d.guess) pickGuess(+d.guess);
   else if (d.t) pickType(b.getAttribute('aria-pressed') === 'true' ? null : d.t);
   else if ('back' in d) pickType(null);
+  else if (d.duo) openDuo(d.duo);
   else if (d.go) show(d.go);
   else if (d.panel) { if (deck()) to(at.s, +d.panel); }
   else if ('more' in d) { const o = b.closest('.pn').classList.toggle('more'); b.textContent = o ? 'Show less' : 'Read more'; b.setAttribute('aria-expanded', o); }
@@ -414,10 +436,11 @@ function box(X, Y, w, h, r, fill, line) { x.beginPath(); x.roundRect(X, Y, w, h,
 function faded(k, draw) { if (k <= 0) return; x.save(); x.globalAlpha *= k; draw(); x.restore(); }
 function glyph(d, X, Y, s, c) { x.save(); x.translate(X, Y); x.scale(s / 24, s / 24); x.strokeStyle = c; x.lineWidth = 2; x.lineCap = x.lineJoin = 'round'; x.stroke(new Path2D(d)); x.restore(); }
 const MARK = new Path2D($('mark').getAttribute('d'));
-function foot() {
-  box(L, 1500, 64, 64, 16, '#101216', K.dark ? K.ls : null);
-  x.save(); x.translate(L + 32, 1532); x.scale(0.2, 0.2); x.translate(-122, -127); x.fillStyle = '#fff'; x.fill(MARK, 'evenodd'); x.restore();
-  T(S.links.product + ' ' + S.links.byline, 1543, 32, { x: L + 84, w: 600 }); T(S.links.shown, 1543, 30, { x: R, al: 'right', c: K.ink2, max: 500 });
+function foot(Y) {
+  Y = Y || 1500;
+  box(L, Y, 64, 64, 16, '#101216', K.dark ? K.ls : null);
+  x.save(); x.translate(L + 32, Y + 32); x.scale(0.2, 0.2); x.translate(-122, -127); x.fillStyle = '#fff'; x.fill(MARK, 'evenodd'); x.restore();
+  T(S.links.product + ' ' + S.links.byline, Y + 43, 32, { x: L + 84, w: 600 }); T(S.links.shown, Y + 43, 30, { x: R, al: 'right', c: K.ink2, max: 500 });
 }
 function portrait(id, Y, h, k) {
   const im = pics[id]; if (!im || !im.width) return;
@@ -555,15 +578,189 @@ $('zl').onclick = () => turn(card - 1); $('zr').onclick = () => turn(card + 1); 
 
 /* ---------------------------------------------------------------- saving and sharing */
 const PICK = usable(['Type', 'Word', 'Guess']);
-let chosen = 0;
+let chosen = 0, fmt = 'story';
 const phone = matchMedia('(pointer:coarse)').matches && !!navigator.canShare;
+const slug = s => s.toLowerCase().replace(/^the /, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// a feed post (4:5) is the story card's content, reframed: the cards are drawn for 9:16 and stay identical in both
+function paintFeed(cv, name) {
+  const off = document.createElement('canvas'); off.width = W; off.height = H; paint(off, name, END, true);
+  const c = cv.getContext('2d'), s = 1350 / 1440, w = W * s;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = K.paper; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(off, 0, 210, W, 1440, (W - w) / 2, 0, w, 1350);
+  cv.setAttribute('aria-label', off.getAttribute('aria-label'));
+}
 function choose(i) {
   chosen = i; [...$('pick').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
-  paint($('big'), PICK[i], END, true); $('careful').hidden = !CARDS[PICK[i]].careful;
+  const cv = $('big'); cv.height = fmt === 'feed' ? 1350 : H;
+  if (fmt === 'feed') paintFeed(cv, PICK[i]); else paint(cv, PICK[i], END, true);
+  $('careful').hidden = !CARDS[PICK[i]].careful;
 }
+// image to clipboard; the blob is a promise so the browser still sees the click
+function copyCanvas(cv) {
+  try { return navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(r => cv.toBlob(r, 'image/png')) })]); } catch (e) { return Promise.reject(e); }
+}
+function saveCanvas(cv, filename) {
+  cv.toBlob(async b => {
+    const f = new File([b], filename, { type: 'image/png' });
+    if (phone && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = f.name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 3000);
+    toast('Image saved.');
+  }, 'image/png');
+}
+function postOnX(cv, caption) {
+  const copied = copyCanvas(cv);
+  open('https://x.com/intent/tweet?text=' + encodeURIComponent(caption), '_blank', 'noopener');
+  copied.then(() => toast('Image copied. Paste it into your post.'), () => toast('X opens with the caption. Add the saved image yourself.'));
+}
+const cardFile = () => `horoscode-${slug(S.type)}${PICK[chosen] === 'Type' ? '' : '-' + PICK[chosen].toLowerCase()}${fmt === 'feed' ? '-feed' : ''}.png`;
+
+/* ---------------------------------------------------------------- a matchup, as a feed post both people can read */
+const duoPics = {};
+function duoPic(id) {
+  if (!duoPics[id]) duoPics[id] = new Promise(done => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = ART.duo[id] || ART.small[id]; });
+  return duoPics[id];
+}
+let duoId = null;
+async function paintDuo() {
+  const cv = $('duo-cv'), other = typeOf(duoId), mine = typeOf(S.id), a = $('duo-a').value.trim(), b = $('duo-b').value.trim();
+  const [pa, pb] = await Promise.all([duoPic(S.id), duoPic(duoId)]);
+  x = cv.getContext('2d'); K = theme('sky'); x.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); x.globalAlpha = 1;
+  x.fillStyle = K.paper; x.fillRect(0, 0, W, 1350);
+  const col = (R - L - 64) / 2, X = [L, L + col + 64];
+  [[pa, X[0]], [pb, X[1]]].forEach(([im, X0]) => { if (!im) return; const s = Math.min(col / im.width, 470 / im.height); x.save(); x.globalCompositeOperation = 'multiply'; x.drawImage(im, X0 + (col - im.width * s) / 2, 110 + 470 - im.height * s, im.width * s, im.height * s); x.restore(); });
+  T('×', 380, 72, { x: W / 2, al: 'center', c: K.ink3, max: 99 });
+  [[a, mine.name, X[0]], [b, other.name, X[1]]].forEach(([nm, type, X0]) => {
+    if (nm) { T(nm, 660, 52, { x: X0, w: 700, max: col }); T(type, 708, 32, { x: X0, c: K.ink2, max: col }); }
+    else T(type, 660, fit(type, 48, col), { x: X0, w: 700, max: col });
+  });
+  x.fillStyle = K.ls; x.fillRect(L, 770, R - L, 3);
+  T(S.pair_cards[duoId], 870, S.pair_cards[duoId].length > 150 ? 46 : 54, { w: 500 });
+  foot(1210);
+  cv.setAttribute('aria-label', `${a || mine.name} and ${b || other.name}. ${S.pair_cards[duoId]}`);
+}
+/* ---------------------------------------------------------------- compare with a friend, by their code */
+function friendMine() {
+  $('friend-me').innerHTML = S.share_code
+    ? `<p class="sub small">Your code</p><div class="mycode"><b>${esc(S.share_code)}</b><button class="btn s" id="friend-copy">Copy code</button></div><p class="sub small">Send it to a friend. When they enter it on their Horoscode page, they see how you two match.</p>`
+    : `<p class="sub small">You get your own code when you share your numbers: run Horoscode again and say yes to sharing. You can still look up a friend’s code below.</p>`;
+  const c = $('friend-copy'); if (c) c.onclick = () => copyText(S.share_code);
+}
+$('friend-open').onclick = () => { friendMine(); $('friend').showModal(); setTimeout(() => $('friend-code').focus(), 50); };
+$('friend-shut').onclick = () => $('friend').close();
+$('friend').addEventListener('click', e => { if (e.target === $('friend')) $('friend').close(); });
+$('friend-form').onsubmit = async e => {
+  e.preventDefault();
+  const out = $('friend-out'), raw = $('friend-code').value.replace(/[^0-9a-z]/gi, '').toUpperCase();
+  if (!/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/.test(raw)) { out.innerHTML = '<p class="sub">A code is 8 letters and numbers, like 7K2M-QX4P.</p>'; return; }
+  if (S.share_code && raw === S.share_code.replace('-', '')) { out.innerHTML = '<p class="sub">That is your own code. Send it to a friend instead.</p>'; return; }
+  out.innerHTML = '<p class="sub">Looking it up…</p>';
+  let got = null;
+  try { const r = await fetch(`${S.links.compare_url}/${raw}`); if (r.status === 404) { out.innerHTML = '<p class="sub">No one has shared with that code yet. Ask your friend to run Horoscode with sharing on.</p>'; return; } if (r.ok) got = await r.json(); } catch (err) { got = null; }
+  const t = got && TYPES.find(q => q.code === got.sign);
+  if (!t) { out.innerHTML = '<p class="sub">Could not reach Praxos. Check your connection and try again.</p>'; return; }
+  out.innerHTML = '';
+  $('friend').close();
+  openVersus(t, got);
+};
+
+/* ---------------------------------------------------------------- the full comparison: two people, side by side */
+const fmtPct = v => Math.round(v) + '%', fmtInt = v => String(Math.round(v)), fmt1 = v => (Math.round(v * 10) / 10).toFixed(1);
+// each: what is compared, the headline for whoever has more (plural for "you"/"they", singular for a name), how to show it
+const MET = [
+  { k: 'HV.live', more: ['keep more sessions open while typing', 'keeps more sessions open while typing'], label: 'sessions open while typing', f: fmt1, floor: 0.5 },
+  { k: 'HV.parallel', more: ['send more prompts with three sessions or more open', 'sends more prompts with three sessions or more open'], label: 'of prompts sent with 3+ sessions open', f: fmtPct, floor: 2 },
+  { k: 'BS.multi_ask', more: ['pack more asks into one prompt', 'packs more asks into one prompt'], label: 'of prompts with more than one ask', f: fmtPct, floor: 2 },
+  { k: 'BS.files', more: ['touch more files in a session', 'touches more files in a session'], label: 'files edited in a typical session', f: fmtInt, floor: 1 },
+  { k: 'AC.leash', more: ['let the agent run longer before stepping in', 'lets the agent run longer before stepping in'], label: 'tool calls before speaking again', f: fmtInt, floor: 1 },
+  { k: 'AC.cuts', more: ['cut into the agent’s runs more often', 'cuts into the agent’s runs more often'], label: 'runs cut short per 100 prompts', f: fmt1, floor: 0.5 },
+  { k: 'FD.gap', less: true, more: ['reply faster once the agent stops', 'replies faster once the agent stops'], label: 'seconds to reply once the agent stops', f: fmtInt, floor: 10 },
+  { k: 'FD.skim', more: ['reply before the output could be read more often', 'replies before the output could be read more often'], label: 'of replies faster than the output could be read', f: fmtPct, floor: 2 },
+  { k: 'per_day', more: ['send more prompts a day', 'sends more prompts a day'], label: 'prompts per active day', f: fmtInt, floor: 2 },
+];
+const AXES = [['HV', 'Many sessions', 'One session'], ['BS', 'Keeps adding', 'One job each'], ['AC', 'Lets it run', 'Short leash'], ['FD', 'Replies fast', 'Reads first']];
+const valuesOf = n => Object.assign({}, n.facets || {}, n.prompts && n.active_days ? { per_day: n.prompts / n.active_days } : {});
+function contrasts(mine, theirs) {
+  return MET.filter(m => mine[m.k] != null && theirs[m.k] != null).map(m => {
+    const a = +mine[m.k], b = +theirs[m.k], r = (Math.max(a, b) + m.floor) / (Math.min(a, b) + m.floor);
+    return { m, a, b, r, me: m.less ? a < b : a > b };
+  }).sort((p, q) => q.r - p.r);
+}
+let VS = null;
+function who(me, named) {
+  // the subject and verb for one side: "You keep", "They keep", or "Ada keeps"
+  const nm = me ? VS.nameA() : VS.nameB();
+  return named && nm ? { s: nm, v: 1 } : { s: me ? 'You' : 'They', v: 0 };
+}
+function headline(c, named) { const w = who(c.me, named); return `${w.s} ${c.m.more[w.v]}`; }
+function times(r) { return r >= 10 ? Math.round(r) + '×' : (Math.round(r * 10) / 10) + '×'; }
+function openVersus(t, got) {
+  const mine = valuesOf(S.details.numbers || {}), theirs = valuesOf(got), cs = contrasts(mine, theirs);
+  const diff = cs.filter(c => c.r >= 1.25), alike = cs.filter(c => c.r < 1.25).slice(-1)[0];
+  VS = { t, got, cs, diff, alike, nameA: () => $('vs-a').value.trim(), nameB: () => $('vs-b').value.trim() };
+  $('vs-a').value = $('vs-a').value || S.name || '';
+  const bars = c => { const top = Math.max(c.a, c.b) || 1; return `<div class="vbar"><span>You</span><i style="--w:${Math.max(3, 100 * c.a / top)}%"></i><b>${esc(c.m.f(c.a))}</b></div><div class="vbar them"><span>Them</span><i style="--w:${Math.max(3, 100 * c.b / top)}%"></i><b>${esc(c.m.f(c.b))}</b></div><p class="sub small">${esc(c.m.label)}</p>`; };
+  const tug = AXES.map(([ax, l, r]) => { const pa = (S.details.numbers.letters || {})[ax], pb = (got.letters || {})[ax]; if (pa == null || pb == null) return ''; return `<div class="tug"><span>${l}</span><div class="track"><i class="pa" style="--x:${(100 * (1 - pa)).toFixed(1)}%" title="You"></i><i class="pb" style="--x:${(100 * (1 - pb)).toFixed(1)}%" title="Them"></i></div><span>${r}</span></div>`; }).join('');
+  const top = diff[0];
+  $('vs-body').innerHTML = `
+    <div class="vhead"><figure><img src="${ART.duo[S.id] || ART.small[S.id]}" alt=""><figcaption><b>You</b><span>${esc(typeOf(S.id).name)}</span></figcaption></figure><em>×</em><figure><img src="${ART.duo[t.id] || ART.small[t.id]}" alt=""><figcaption><b>Them</b><span>${esc(t.name)}</span></figcaption></figure></div>
+    ${top ? `<section class="vtop"><p class="sub small">The biggest difference</p><div class="vbig"><strong>${times(top.r)}</strong><h3>${esc(headline(top))}</h3></div>${bars(top)}</section>` : '<section class="vtop"><h3>You two work almost exactly alike.</h3></section>'}
+    ${diff.length > 1 ? `<section><p class="sub small">Also different</p>${diff.slice(1, 3).map(c => `<div class="vrow"><h4>${esc(headline(c))} <span>${times(c.r)}</span></h4>${bars(c)}</div>`).join('')}</section>` : ''}
+    ${alike ? `<section><p class="sub small">Where you are alike</p><div class="vrow"><h4>About the same ${esc(alike.m.label.replace(/^of /, ''))}</h4>${bars(alike)}</div></section>` : ''}
+    <section><p class="sub small">Your four habits <span class="key"><i class="pa"></i>You <i class="pb"></i>Them</span></p>${tug}</section>
+    <section><p class="sub small">How you work together</p><p class="fline">${esc(t.id === S.id ? 'You are the same type. ' + S.pairs[t.id] : S.pairs[t.id])}</p></section>`;
+  if (!$('vs').open) $('vs').showModal();
+  $('vs').scrollTop = 0; paintVersus();
+}
+async function paintVersus() {
+  if (!VS) return;
+  const cv = $('vs-cv'), t = VS.t, mine = typeOf(S.id), a = VS.nameA(), b = VS.nameB(), top = VS.diff[0];
+  const [pa, pb] = await Promise.all([duoPic(S.id), duoPic(t.id)]);
+  x = cv.getContext('2d'); K = theme('sky'); x.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); x.globalAlpha = 1;
+  x.fillStyle = K.paper; x.fillRect(0, 0, W, 1350);
+  const col = (R - L - 64) / 2, X = [L, L + col + 64];
+  [[pa, X[0]], [pb, X[1]]].forEach(([im, X0]) => { if (!im) return; const s = Math.min(col / im.width, 400 / im.height); x.save(); x.globalCompositeOperation = 'multiply'; x.drawImage(im, X0 + (col - im.width * s) / 2, 100 + 400 - im.height * s, im.width * s, im.height * s); x.restore(); });
+  T('×', 340, 72, { x: W / 2, al: 'center', c: K.ink3, max: 99 });
+  [[a, mine, X[0]], [b, t, X[1]]].forEach(([nm, ty, X0]) => {
+    if (nm) { T(nm, 580, 50, { x: X0, w: 700, max: col }); T(ty.name + ' · ' + ty.code, 626, 30, { x: X0, c: K.ink2, max: col }); }
+    else { T(ty.name, 580, fit(ty.name, 46, col), { x: X0, w: 700, max: col }); T(ty.code, 626, 30, { x: X0, c: K.ink2, max: col }); }
+  });
+  x.fillStyle = K.ls; x.fillRect(L, 680, R - L, 3);
+  if (top) {
+    // on a card two people share: names, or the type ("The Ping-Pong Shipper replies faster")
+    const subj = me => { const nm = me ? a : b, ty = me ? mine : t; return nm || (ty.name.startsWith('The ') ? ty.name : 'The ' + ty.name); };
+    T('The biggest difference', 750, 32, { c: K.ink3 });
+    const y = T(`${subj(top.me)} ${top.m.more[1]}`, 830, 52, { w: 700 });
+    T(times(top.r), y + 120, 130, { w: 700, c: K.cobalt, max: 9999 });
+    T(`${top.m.f(top.me ? top.a : top.b)} vs ${top.m.f(top.me ? top.b : top.a)}`, y + 50, 40, { x: L + 330, w: 600, max: R - L - 330 });
+    T(top.m.label, y + 100, 30, { x: L + 330, c: K.ink2, max: R - L - 330 });
+    const next = VS.diff[1];
+    if (next) T(`Also: ${subj(next.me)} ${next.m.more[1]}, ${times(next.r)}`, Math.min(1150, y + 260), 32, { c: K.ink2 });
+  } else {
+    T('Almost exactly alike.', 840, 60, { w: 700 });
+  }
+  foot(1210);
+  cv.setAttribute('aria-label', `${a || mine.name} and ${b || t.name}.` + (top ? ` ${top.m.more[1]}, ${times(top.r)}.` : ''));
+}
+const vsFile = () => `horoscode-${slug(VS.nameA() || typeOf(S.id).name)}-vs-${slug(VS.nameB() || VS.t.name)}.png`;
+const vsCaption = () => `${VS.nameA() || typeOf(S.id).name} vs ${VS.nameB() || VS.t.name}` + (VS.diff[0] ? `: ${times(VS.diff[0].r)} apart on ${VS.diff[0].m.label.replace(/^of /, '')}.` : '.') + ` Compare yours: ${S.links.shown}`;
+$('vs-a').oninput = $('vs-b').oninput = () => paintVersus();
+$('vs-shut').onclick = () => $('vs').close();
+$('vs').addEventListener('click', e => { if (e.target === $('vs')) $('vs').close(); });
+$('vs-sv').onclick = () => saveCanvas($('vs-cv'), vsFile());
+$('vs-cp').onclick = () => copyCanvas($('vs-cv')).then(() => toast('Image copied'), () => toast('This browser cannot copy images. Use Save image.'));
+$('vs-px').onclick = () => postOnX($('vs-cv'), vsCaption());
+function openDuo(id) { if (id !== duoId) $('duo-b').value = ''; duoId = id; $('duo-a').value = $('duo-a').value || S.name || ''; $('duo').showModal(); paintDuo(); }
+function duoFile() { return `horoscode-${slug($('duo-a').value.trim() || typeOf(S.id).name)}-x-${slug($('duo-b').value.trim() || typeOf(duoId).name)}.png`; }
+function duoCaption() { return `${$('duo-a').value.trim() || typeOf(S.id).name} × ${$('duo-b').value.trim() || typeOf(duoId).name}. Who do you build best with? ${S.links.shown}`; }
+$('duo-a').oninput = $('duo-b').oninput = () => paintDuo();
+$('duo-shut').onclick = () => $('duo').close();
+$('duo').addEventListener('click', e => { if (e.target === $('duo')) $('duo').close(); });
+$('duo-sv').onclick = () => saveCanvas($('duo-cv'), duoFile());
+$('duo-cp').onclick = () => copyCanvas($('duo-cv')).then(() => toast('Image copied'), () => toast('This browser cannot copy images. Use Save image.'));
+$('duo-px').onclick = () => postOnX($('duo-cv'), duoCaption());
+
 function save() {
   $('big').toBlob(async b => {
-    const f = new File([b], `praxos-audit-${PICK[chosen].toLowerCase()}.png`, { type: 'image/png' });
+    const f = new File([b], cardFile(), { type: 'image/png' });
     if (phone && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = f.name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 3000);
     toast('Image saved. Send it to your phone to post it as a story.');
@@ -575,7 +772,8 @@ function setUpSharing() {
   if (phone) $('sv').textContent = 'Share story';
   $('sv').onclick = save;
   $('cp').onclick = () => $('big').toBlob(b => { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(() => toast('Image copied'), () => toast('This browser cannot copy images. Use Save image.')); } catch (e) { toast('This browser cannot copy images. Use Save image.'); } });
-  $('px').onclick = () => { open('https://x.com/intent/tweet?text=' + encodeURIComponent(S.caption), '_blank', 'noopener'); toast('X opens with the caption. Add the saved image yourself.'); };
+  $('px').onclick = () => postOnX($('big'), S.caption);
+  document.querySelectorAll('[data-fmt]').forEach(b => { b.onclick = () => { fmt = b.dataset.fmt; document.querySelectorAll('[data-fmt]').forEach(o => o.setAttribute('aria-pressed', o === b)); choose(chosen); }; });
   // LinkedIn may drop the prefilled text, so the caption goes on the clipboard too
   $('li').onclick = () => { try { navigator.clipboard.writeText(S.caption).catch(() => {}); } catch (e) {} open('https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(S.caption), '_blank', 'noopener'); toast('LinkedIn opens with the caption, which is also copied. Add the saved image yourself.'); };
   choose(0);

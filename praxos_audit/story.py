@@ -7,7 +7,8 @@ one ({"you": ..., "named": ...}); they never say "I". The caption is the one tex
 
 import re
 
-from .pairs import pair_line
+from .pairs import pair_line, pair_line_for_card
+from .telemetry import MIN_COHORT, MIN_PERCENTILES, rank
 from .research_catalog import ARCHETYPE_ORDER, ARCHETYPES, LINKS
 
 HABITS = {  # letter: (habit, its opposite, phrase used in the definition)
@@ -46,8 +47,8 @@ TYPE_LINES = {
     "VSAF": ("Says go, then a quick yes.", "You bring the speed. They take the last look.", "You shipped it. They wanted to read it first."),
     "VBAF": ("Pours the whole backlog into one session.", "You pour it in. They sort it out.", "You say go. They read every line first."),
     "VBAD": ("One long brief, then walks away.", "You write the brief. They catch what it missed.", "You set a direction. They change it twice."),
-    "VSCF": ("Nothing moves far without a stamp.", "They bring the speed. You take the last look.", "You give a session 1 job. They give it 5."),
-    "VSCD": ("One job, every step read.", "They launch it. You land it.", "You keep it to 1 job. They add a btw."),
+    "VSCF": ("Nothing moves far without a stamp.", "They bring the speed. You take the last look.", "You give a session one job. They give it five."),
+    "VSCD": ("One job, every step read.", "They launch it. You land it.", "You keep it to one job. They add a btw."),
     "VBCD": ("One session at a time, read closely.", "They start ten things. You finish them.", "You go deep. They surface with questions."),
     "VBCF": ("One session, steered every turn.", "They plan it. You ride it.", "You want a say every turn. They want to hand it over."),
 }
@@ -227,7 +228,14 @@ def _axes(report):
         toward = sorted((s for s in signals if s["toward"]), key=lambda s: -s["len"])
         against = sorted((s for s in signals if not s["toward"]), key=lambda s: -s["len"])
         pct = int(round(a["pct"]))
+        left = a["id"][0]
+        dec = ((report.get("comparison") or {}).get("letters") or {}).get(a["id"])
+        my_rank = None
+        if dec:
+            r = rank(pct / 100.0 if a["letter"] == left else 1 - pct / 100.0, dec)
+            my_rank = r if a["letter"] == left else 100 - r
         out.append({
+            "rank": my_rank, "rank_n": (report.get("comparison") or {}).get("n") if dec else None,
             "question": QUESTIONS[a["id"]], "habit": habit, "other": other, "pct": pct,
             "letter": a["letter"], "word": WORDS[a["letter"]], "other_letter": OPPOSITE[a["letter"]], "other_word": WORDS[OPPOSITE[a["letter"]]],
             "firm": "close call" if pct < 60 else "clear lean" if pct < 75 else "no doubt",
@@ -321,8 +329,21 @@ def _recap(s, report):
     return out[:4]
 
 
+def _type_share(report, code):
+    """ "About 1 in 9 of 140 runs", once there are enough to say it. Runs, not people: one person can send on several days."""
+    comp = report.get("comparison") or {}
+    n, count = comp.get("n") or 0, (comp.get("signs") or {}).get(code, 0)
+    if n < MIN_PERCENTILES or not count:
+        return None
+    if count == 1:
+        return f"The only one in {n:,} runs so far"
+    return f"About 1 in {round(n / count)} of {n:,} runs" if n / count >= 1.5 else f"{round(100 * count / n)}% of {n:,} runs"
+
+
 def _details(report, level, sampled):
     sess, charts, coh = report.get("session") or {}, report.get("charts") or {}, report.get("cohort") or {}
+    comp = report.get("comparison") or {}
+    live = comp if comp.get("n", 0) >= MIN_COHORT and comp.get("midpoints") else None
     excerpts = (sess.get("deep_sample") or {}).get("excerpts")
     if level == 1:
         privacy = "Counted on this computer." + (" Your numbers block (below) was sent to Praxos; nothing else was." if report.get("numbers_sent") else " Nothing was uploaded.")
@@ -352,7 +373,7 @@ def _details(report, level, sampled):
             ["Prompts read", _n(sess.get("human_turns") or 0)],
             ["Agent replies", _n(sess.get("assistant_turns") or 0)],
             ["Dates", sess["date_range"]] if sess.get("date_range") else None,
-            ["Cut-offs set from", _count(coh["cohort_n_engineers"], "person", "people")] if coh.get("cohort_n_engineers") else None,
+            ["Cut-offs set from", _count(live["n"], "shared run", "shared runs")] if live else ["Cut-offs set from", _count(coh["cohort_n_engineers"], "person", "people")] if coh.get("cohort_n_engineers") else None,
         ) if x],
         "numbers": report.get("numbers") or report.get("telemetry") or {},
         "sent": bool(report.get("numbers_sent")),
@@ -395,17 +416,23 @@ def build_story(report):
     level = 3 if s["verdict"] or s["asks"] else 2 if s["reading"] else 1
     s["level"] = level
     s["recap"] = _recap(s, report)
+    s["share"] = _type_share(report, code)
+    s["share_code"] = report.get("share_code")
     s["tips"] = [{"id": b["id"], "title": TIPS[b["id"]][0], "idea": TIPS[b["id"]][1], "praxos": TIPS[b["id"]][2]} for b in report.get("praxos_bridge") or [] if b.get("id") in TIPS][:3]
     s["invite"] = DEEP_PROMPT
     s["details"] = _details(report, level, sampled)
     art = s["article"] + " " if s["article"] else ""
-    s["caption"] = f"I’m {art}{name}. {line}\nWhat are you? {LINKS['run_command']} {LINKS['hashtag']}"
+    s["caption"] = f"I’m {art}{name}. {line}\nWhat are you? {LINKS['run_command']}"
+    names = {ARCHETYPES[t]["code"]: ARCHETYPES[t]["name"] for t in ARCHETYPE_ORDER}
+    s["pair_cards"] = {t: pair_line_for_card(code, ARCHETYPES[t]["code"], names) for t in ARCHETYPE_ORDER}
+    s["praxos_line"] = ("Your sessions run side by side and can’t see each other. " if code[0] == "H" else "") + (
+        "Praxos is team messaging where chats, calls and AI sessions share one memory.")
     s["links"] = {"praxos": LINKS["praxos"], "shown": LINKS["run_command"], "product": LINKS["product_name"], "byline": LINKS["byline"]}
 
     present = {
         "word": s["word"], "hours": s["hours"], "guess": s["guess"], "asks": s["asks"], "verdict": s["verdict"],
         "reading": s["reading"], "invite": not s["reading"], "tips": s["tips"],
     }
-    order = ("start", "prompts", "word", "hours", "guess", "asks", "verdict", "type", "why", "match", "reading", "invite", "share", "tips")
+    order = ("start", "prompts", "word", "hours", "guess", "asks", "verdict", "type", "why", "match", "reading", "invite", "tips", "share")
     s["scenes"] = [{"id": i, "name": SCENE_NAMES[i]} for i in order if present.get(i, True)]
     return s

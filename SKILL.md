@@ -1,6 +1,6 @@
 ---
 name: horoscode
-description: Read the user's own coding-agent sessions on this machine (Claude Code, Codex CLI, Gemini CLI, Antigravity, Hermes, Pi) and build their Horoscode page (Horoscode, by Praxos; formerly Praxos Audit) - a recap that ends in one of 16 builder types, with the habits behind it, who they build well with, and story images to post. An optional deep pass, which you run, adds a written reading in their own words, rules they keep repeating, and what went wrong and whose it was. Use when the user asks for their audit, their builder type or sign, their reading, or the deep pass.
+description: Read the user's own coding-agent sessions on this machine (Claude Code, Codex CLI, Gemini CLI, Antigravity, Hermes; Pi untested) and build their Horoscode page (Horoscode, by Praxos; formerly Praxos Audit) - a recap that ends in one of 16 builder types, with the habits behind it, who they build well with, and story images to post. An optional deep pass, which you run, adds a written reading in their own words, rules they keep repeating, and what went wrong and whose it was. Use when the user asks for their audit, their builder type or sign, their reading, or the deep pass.
 ---
 
 # Horoscode, by Praxos
@@ -14,11 +14,11 @@ Builds one self-contained HTML page from session logs already on this machine.
 > I'll read your coding-agent sessions on this computer and build your Horoscode page. Two things first:
 >
 > **1. How deep?**
-> - **Full**: I read 16 short excerpts and write your reading, what went wrong and whose it was. About 150k tokens of your quota, nearly all of it reading.
+> - **Full**: I read 16 short excerpts and write your reading, what went wrong and whose it was. About 150k tokens of your quota, nearly all of it reading, and up to 5 minutes.
 > - **Light**: I read 6 and write your reading. About 50k tokens.
 > - **Just count**: your type and the numbers behind it. A few seconds, no quota.
 >
-> **2. Your numbers.** At the end I'll send Praxos your four letters, the counts behind them and which agents you use: nothing you typed, no file or repo names. Praxos keeps them with the day they arrive. Say no if you'd rather keep them here.
+> **2. Your numbers.** At the end I'll send Praxos your four letters, the counts behind them and which agents you use, with a random code made on this computer so friends can compare with you: nothing you typed, no file or repo names. Praxos keeps them with the day they arrive. Say no if you'd rather keep them here.
 
 How to read the answer:
 
@@ -76,6 +76,7 @@ A scene without enough data is left out.
 
 ## Other inputs
 
+- Pi support is written from Pi's documented format and has not been run against a real install. If Pi is all the user has, say so before running.
 - With no source given, the tool finds sessions from the last 30 days in every supported agent, leaves out Claude Code sessions recorded under another account, and reads all of them. Useful flags: `--days 90`, `--tools claude codex gemini`, `--max-sessions N`, `--jsonl <files>`, `--verify-git <repo>`.
 - `CLI --reading reading.json` shows a hand-written reading: `{"reviewed": true, "sections": [{"title", "headline", "short", "text", "quote", "number"}]}`. Without `reviewed`, quotes are shown as plain text.
 - `CLI --numbers-out my-numbers.json` also writes the shareable numbers to a file. Only do this, and only tell the user where the file is, if they ask to share or compare; never send it anywhere yourself.

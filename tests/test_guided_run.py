@@ -208,7 +208,15 @@ class TestSendingNumbers(unittest.TestCase):
         lines = open(store).read().splitlines()
         self.assertEqual(len(lines), 1)
         row = json.loads(lines[0])
-        self.assertEqual(set(row), {"day", "payload"})
+        self.assertEqual(set(row), {"day", "device", "code", "payload"})
+        from praxos_audit.telemetry import identity
+
+        mine = identity()
+        self.assertEqual(row["code"], mine["code"])
+        self.assertNotEqual(row["device"], mine["device"])  # the server keeps only a hash
+        self.assertEqual(len(row["device"]), 64)
+        self.assertEqual(oct(os.stat(os.path.join(os.environ["PRAXOS_AUDIT_STATE_DIR"], "device.json")).st_mode & 0o777), "0o600")
+        self.assertIn(mine["code"][:4] + "-" + mine["code"][4:], open(os.path.join(work, "p.html"), encoding="utf-8").read())
         self.assertEqual(row["payload"]["sessions"], {"claude": 1})
         self.assertNotIn("fix item", lines[0])
         self.assertTrue(json.load(open(os.path.join(work, "p.json")))["numbers_sent"])
@@ -228,3 +236,151 @@ class TestSendingNumbers(unittest.TestCase):
         work, log = self._rows()
         self.assertEqual(main(["--jsonl", log, "--send", "--out", os.path.join(work, "p.html"), "--json-out", os.path.join(work, "p.json")]), 0)
         self.assertFalse(json.load(open(os.path.join(work, "p.json")))["numbers_sent"])
+
+
+class TestComparingWithEveryone(unittest.TestCase):
+    """Totals from the collector: a count, then medians at 8 people, then percentiles and type shares at 20."""
+
+    @staticmethod
+    def payloads(n, seed=1):
+        import random
+
+        from praxos_audit.facets import FACET_SCALES
+
+        rnd = random.Random(seed)
+        out = []
+        for i in range(n):
+            letters = {ax: round(rnd.uniform(0.2, 0.8), 3) for ax in ("HV", "BS", "AC", "FD")}
+            sign = ("H" if letters["HV"] >= 0.5 else "V") + ("B" if letters["BS"] >= 0.5 else "S") + ("A" if letters["AC"] >= 0.5 else "C") + ("F" if letters["FD"] >= 0.5 else "D")
+            facets = {k: round(abs(mid + rnd.uniform(-scale, scale)), 3) for k, (mid, scale, _) in FACET_SCALES.items()}
+            out.append({"schema_version": 2, "tool_version": "0.6.0", "sign": sign, "letters": letters, "facets": facets, "prompts": 300 + i, "active_days": 20, "sessions": {"claude": 5}, "depth": "pass0_only"})
+        return out
+
+    def test_what_the_totals_hold_at_each_size(self):
+        from praxos_audit.telemetry import compute_stats, rank
+
+        self.assertEqual(set(compute_stats(self.payloads(5))), {"schema_version", "n"})
+        self.assertEqual(set(compute_stats(self.payloads(10))), {"schema_version", "n", "midpoints"})
+        big = compute_stats(self.payloads(25))
+        self.assertEqual(set(big), {"schema_version", "n", "midpoints", "deciles", "letters", "signs"})
+        self.assertEqual(sum(big["signs"].values()), 25)
+        self.assertTrue(all(len(v) == 9 for v in big["deciles"].values()))
+        small = [p for p in self.payloads(12)]
+        for p in small:
+            p["prompts"] = 40
+        self.assertEqual(compute_stats(small)["n"], 0)  # too little to count as a person
+        d = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        self.assertEqual((rank(0, d), rank(5, d), rank(5.5, d), rank(99, d)), (5, 50, 55, 95))
+
+    def test_the_server_answers_and_the_page_shows_where_you_stand(self):
+        import threading
+        from wsgiref.simple_server import WSGIRequestHandler, make_server
+
+        store = os.path.join(tempfile.mkdtemp(), "submissions.jsonl")
+        with open(store, "w") as fh:
+            for p in self.payloads(30):
+                fh.write(json.dumps({"day": "2026-12-11", "payload": p}) + "\n")
+        os.environ["PRAXOS_AUDIT_STORE"] = store
+        from collector.app import app
+
+        class Quiet(WSGIRequestHandler):
+            def log_message(self, *a):
+                pass
+
+        server = make_server("127.0.0.1", 0, app, handler_class=Quiet)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        old = os.environ["PRAXOS_AUDIT_SUBMIT_URL"]
+        os.environ["PRAXOS_AUDIT_SUBMIT_URL"] = f"http://127.0.0.1:{server.server_port}/submit"
+        os.environ["PRAXOS_AUDIT_STATE_DIR"] = tempfile.mkdtemp()
+        self.addCleanup(lambda: os.environ.__setitem__("PRAXOS_AUDIT_SUBMIT_URL", old))
+
+        from praxos_audit.telemetry import fetch_stats
+
+        got = fetch_stats()
+        self.assertEqual(got["n"], 30)
+        self.assertTrue(got["deciles"] and got["midpoints"] and got["signs"])
+        self.assertNotIn("payload", json.dumps(got))
+
+        rows = []
+        for i in range(40):
+            rows.append({"type": "user", "timestamp": f"2026-11-28T{10 + i // 6:02d}:{(i % 6) * 10:02d}:00Z", "message": {"content": f"fix item {i}"}})
+            rows.append({"type": "assistant", "timestamp": f"2026-11-28T{10 + i // 6:02d}:{(i % 6) * 10 + 2:02d}:00Z", "message": {"content": [{"type": "text", "text": "Done."}]}})
+        work = tempfile.mkdtemp()
+        log = os.path.join(work, "dddddddd-test.jsonl")
+        with open(log, "w") as fh:
+            fh.write("\n".join(json.dumps(r) for r in rows))
+        self.assertEqual(main(["--jsonl", log, "--send", "--out", os.path.join(work, "p.html"), "--json-out", os.path.join(work, "p.json")]), 0)
+        report = json.load(open(os.path.join(work, "p.json")))
+        self.assertEqual(report["comparison"]["n"], 30)
+        page = open(os.path.join(work, "p.html"), encoding="utf-8").read()
+        self.assertIn("of 30 runs", page)
+
+        main(["--jsonl", log, "--no-send", "--out", os.path.join(work, "q.html"), "--json-out", os.path.join(work, "q.json")])
+        self.assertNotIn("comparison", json.load(open(os.path.join(work, "q.json"))))  # no consent, no call
+
+
+class TestCompareWithAFriend(unittest.TestCase):
+    def setUp(self):
+        import threading
+        from wsgiref.simple_server import WSGIRequestHandler, make_server
+
+        self.store = os.path.join(tempfile.mkdtemp(), "submissions.jsonl")
+        os.environ["PRAXOS_AUDIT_STORE"] = self.store
+        os.environ["PRAXOS_AUDIT_STATE_DIR"] = tempfile.mkdtemp()
+        from collector.app import app
+
+        class Quiet(WSGIRequestHandler):
+            def log_message(self, *a):
+                pass
+
+        server = make_server("127.0.0.1", 0, app, handler_class=Quiet)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        self.base = f"http://127.0.0.1:{server.server_port}"
+        old = os.environ["PRAXOS_AUDIT_SUBMIT_URL"]
+        os.environ["PRAXOS_AUDIT_SUBMIT_URL"] = self.base + "/submit"
+        self.addCleanup(lambda: os.environ.__setitem__("PRAXOS_AUDIT_SUBMIT_URL", old))
+
+    def get(self, path):
+        import urllib.error
+        import urllib.request
+
+        try:
+            with urllib.request.urlopen(self.base + path, timeout=5) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, None
+
+    def test_a_code_shows_only_type_and_letters_and_cannot_be_taken_over(self):
+        from praxos_audit.telemetry import clean_code, identity, send_numbers
+
+        p = TestComparingWithEveryone.payloads(1)[0]
+        me = identity(create=True)
+        self.assertTrue(send_numbers(p, ident=me)[0])
+        status, got = self.get("/compare/" + me["code"][:4].lower() + "-" + me["code"][4:])
+        self.assertEqual(status, 200)
+        self.assertEqual(set(got), {"sign", "letters", "prompts", "active_days", "day", "facets"})
+        self.assertNotIn("sessions", got)  # which agents someone uses stays private
+        self.assertEqual(self.get("/compare/23456789")[0], 404)
+        self.assertEqual(clean_code(" 7k2m qx4p "), "7K2MQX4P")
+        self.assertIsNone(clean_code("0OIL0OIL"))
+
+        # another computer that picked the same code is refused, then takes a new code and gets through
+        thief = {"device": "f" * 32, "code": me["code"], "registered": False}
+        ok, _ = send_numbers(p, ident=thief)
+        self.assertTrue(ok)
+        self.assertNotEqual(thief["code"], me["code"])
+        rows = [json.loads(l) for l in open(self.store)]
+        self.assertEqual([r["code"] for r in rows], [me["code"], thief["code"]])
+
+    def test_one_computer_counts_once_in_the_totals(self):
+        from praxos_audit.telemetry import identity, send_numbers
+
+        ps = TestComparingWithEveryone.payloads(9)
+        me = identity(create=True)
+        for p in ps[:3]:
+            send_numbers(p, ident=me)
+        for i, p in enumerate(ps[3:]):
+            send_numbers(p, ident={"device": f"{i:032x}", "code": f"2222222{'23456789'[i]}", "registered": False})
+        self.assertEqual(self.get("/stats")[1]["n"], 7)

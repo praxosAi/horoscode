@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "praxos-audit"
-version = "0.5.0"
+version = "0.6.0"
 description = "Horoscode, by Praxos: reads your own coding-agent sessions locally and tells you which of 16 builder types you are."
 requires-python = ">=3.9"
 readme = "README.md"
@@ -26,7 +26,7 @@ praxos-audit = "praxos_audit.cli:main"
 packages = ["praxos_audit"]
 
 [tool.setuptools.package-data]
-praxos_audit = ["template.html", "seed_cohort.json", "assets/archetypes/*.jpg", "assets/archetypes_card/*.jpg", "assets/fonts/*"]
+praxos_audit = ["template.html", "seed_cohort.json", "assets/archetypes/*.jpg", "assets/archetypes_card/*.jpg", "assets/archetypes_duo/*.jpg", "assets/fonts/*"]
 
 [project.urls]
 Homepage = "https://praxos.ai/audit"
