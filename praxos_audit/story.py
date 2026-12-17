@@ -330,14 +330,14 @@ def _recap(s, report):
 
 
 def _type_share(report, code):
-    """ "About 1 in 9 of 140 runs", once there are enough to say it. Runs, not people: one person can send on several days."""
+    """ "About 1 in 9 people", once there are enough to say it. How many have shared is never shown."""
     comp = report.get("comparison") or {}
     n, count = comp.get("n") or 0, (comp.get("signs") or {}).get(code, 0)
     if n < MIN_PERCENTILES or not count:
         return None
     if count == 1:
-        return f"The only one in {n:,} runs so far"
-    return f"About 1 in {round(n / count)} of {n:,} runs" if n / count >= 1.5 else f"{round(100 * count / n)}% of {n:,} runs"
+        return "Rare so far"
+    return f"About 1 in {round(n / count)} people" if n / count >= 1.5 else f"{round(100 * count / n)}% of people"
 
 
 def _details(report, level, sampled):
@@ -373,7 +373,7 @@ def _details(report, level, sampled):
             ["Prompts read", _n(sess.get("human_turns") or 0)],
             ["Agent replies", _n(sess.get("assistant_turns") or 0)],
             ["Dates", sess["date_range"]] if sess.get("date_range") else None,
-            ["Cut-offs set from", _count(live["n"], "shared run", "shared runs")] if live else ["Cut-offs set from", _count(coh["cohort_n_engineers"], "person", "people")] if coh.get("cohort_n_engineers") else None,
+            ["Cut-offs set from", "everyone who has shared"] if live else ["Cut-offs set from", _count(coh["cohort_n_engineers"], "person", "people")] if coh.get("cohort_n_engineers") else None,
         ) if x],
         "numbers": report.get("numbers") or report.get("telemetry") or {},
         "sent": bool(report.get("numbers_sent")),
@@ -418,6 +418,7 @@ def build_story(report):
     s["recap"] = _recap(s, report)
     s["share"] = _type_share(report, code)
     s["share_code"] = report.get("share_code")
+    s["ident"] = report.get("ident")
     s["tips"] = [{"id": b["id"], "title": TIPS[b["id"]][0], "idea": TIPS[b["id"]][1], "praxos": TIPS[b["id"]][2]} for b in report.get("praxos_bridge") or [] if b.get("id") in TIPS][:3]
     s["invite"] = DEEP_PROMPT
     s["details"] = _details(report, level, sampled)

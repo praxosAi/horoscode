@@ -72,6 +72,7 @@ h3{font:600 22px/28px Plex}
 .rank{font-size:14px;line-height:20px;color:var(--ink3);margin-top:-2px}.eyebrow .share-of{margin-left:12px;padding-left:12px;border-left:1px solid var(--ls)}
 .pxl{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px 20px;border:1px solid var(--ls);border-radius:12px}.pxl svg{flex:none}.pxl p{flex:1;min-width:0;font-size:17px;line-height:25px;color:var(--ink)}.pxl .btn{flex:none}
 @media(max-width:760px){.pxl{flex-wrap:wrap}.pxl p{flex-basis:calc(100% - 56px)}}
+.unlock-note{margin-top:-6px;max-width:none}.shared-box{display:grid;gap:6px;padding:12px 16px;border:1px solid var(--ls);border-radius:12px;background:var(--paper);color:var(--ink);font-size:15px;line-height:22px;flex-basis:100%}.shared-box .mono{font:500 17px PlexMono,ui-monospace,monospace;letter-spacing:.06em;color:var(--cobalt);margin:0 6px}.shared-box .btn{margin-left:6px}.lg .btn[data-unlock]{margin-left:12px}
 .fmt{display:flex;gap:8px}.fmt [aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 #duo{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:0;border-radius:16px;padding:20px 24px 24px;background:var(--paper);color:var(--ink);overflow:auto}#duo::backdrop{background:#10121666}#duo canvas{display:block;width:100%;max-width:380px;margin:12px auto;border-radius:12px;border:1px solid var(--ls)}
 #friend{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:0;border-radius:16px;padding:20px 24px 24px;background:var(--paper);color:var(--ink);overflow:auto}#friend::backdrop{background:#10121666}#friend .dh h2{font:700 24px/30px Plex}
@@ -232,7 +233,7 @@ const SCENES = {
   type: () => ['light', 'desk pin', `<div><div class="q"><h1>So${S.name ? ', ' + esc(S.name) + '. You' : ', you'} are ${S.article || ''}…</h1></div><div class="a in two"><img class="art hero-art" src="${ART.bust[S.id]}" alt="Portrait of ${esc(S.type)}"><div class="col"><p class="eyebrow">Your type <b>${esc(S.code)}</b>${S.share ? `<span class="share-of">${esc(S.share)}</span>` : ''}</p><h1>${esc(S.type)}</h1><p class="lead">${esc(S.def)}</p>${S.low_sample ? '<p class="sub">Based on very few prompts, so treat this as a first guess.</p>' : ''}<div class="code4">${S.axes.map(q => `<button data-go="why"><b>${q.letter}<i>${esc(q.word.slice(1))}</i></b><span>${q.habit}</span><small>vs ${esc(q.other_word)}</small></button>`).join('')}</div><div class="facts"><div><b>What you are good at</b><p>${esc(S.good_at)}</p></div>${S.next_door ? `<div><b>Who lives next door</b><p>${esc(S.next_door)}</p></div>` : ''}</div></div></div></div>`],
   why: () => {
     const any = S.axes.some(q => q.top.length), more = S.axes.some(q => q.rest.length);
-    return ['calm', '', `<div class="in"><h2 class="r">Why ${esc(S.type)}? Four habits decide it</h2><div class="lg r">${any ? '<span><i class="to"></i>pulls you towards the habit</span><span><i class="off"></i>pulls the other way</span>' : '<span>The bars show how clear each habit is in your sessions.</span>'}${more ? '<button class="btn s" id="allb" aria-expanded="false">Show all signals</button>' : ''}</div><div class="four">${S.axes.map((q, i) => `<article class="hab t-light r" ${late(i * 150)}><span class="pair"><b>${q.letter}</b> / ${q.other_letter}</span><small>${q.question}</small><h3>${q.habit}</h3><div class="big"><i style="width:${q.pct}%"></i><u></u></div><div class="ends"><b>${q.pct}% · ${q.firm}</b><span>${q.other}</span></div>${q.rank != null ? `<p class="rank">${q.rank >= 50 ? 'More than ' + q.rank + '%' : 'Milder than ' + (100 - q.rank) + '%'} of ${nf(q.rank_n)} runs</p>` : ''}${q.top.length ? signals(q.top) : q.plain ? `<p class="plain">${esc(q.plain)}</p>` : ''}${q.rest.length ? `<div class="fold">${signals(q.rest)}</div>` : ''}</article>`).join('')}</div></div>`];
+    return ['calm', '', `<div class="in"><h2 class="r">Why ${esc(S.type)}? Four habits decide it</h2><div class="lg r">${any ? '<span><i class="to"></i>pulls you towards the habit</span><span><i class="off"></i>pulls the other way</span>' : '<span>The bars show how clear each habit is in your sessions.</span>'}${more ? '<button class="btn s" id="allb" aria-expanded="false">Show all signals</button>' : ''}${S.links.submit_url && !S.details.sent ? '<button class="btn" data-unlock>Share and see where you rank</button>' : ''}</div><p class="unlock-note sub small r" ${S.links.submit_url && !S.details.sent ? '' : 'hidden'}>Sharing sends your four letters and the counts behind them. Nothing you typed.</p><div class="four">${S.axes.map((q, i) => `<article class="hab t-light r" ${late(i * 150)}><span class="pair"><b>${q.letter}</b> / ${q.other_letter}</span><small>${q.question}</small><h3>${q.habit}</h3><div class="big"><i style="width:${q.pct}%"></i><u></u></div><div class="ends"><b>${q.pct}% · ${q.firm}</b><span>${q.other}</span></div>${q.rank != null ? `<p class="rank">${q.rank >= 50 ? 'More than ' + q.rank + '%' : 'Milder than ' + (100 - q.rank) + '%'} of people</p>` : ''}${q.top.length ? signals(q.top) : q.plain ? `<p class="plain">${esc(q.plain)}</p>` : ''}${q.rest.length ? `<div class="fold">${signals(q.rest)}</div>` : ''}</article>`).join('')}</div></div>`];
   },
   match: () => ['sky', 'full', `<div class="in two"><div class="who" id="who"><div class="col" id="w0"><p class="lead r">You build best with</p><h2 class="r">${esc(S.best.name)}</h2><p class="sub r">${esc(S.best.line.you)}</p><p class="lead gap r">You clash with</p><h2 class="r">${esc(S.clash.name)}</h2><p class="sub r">${esc(S.clash.line.you)}</p><p class="sub small gap r">Pick any type to see how you would work together.</p><button class="btn s gap r" id="friend-open">Compare with a friend</button></div><div class="col off" id="w1" aria-live="polite"></div></div><div class="types map" id="map">${TYPES.map(tile).join('')}</div></div>`],
   reading: () => ['light', '', `<div class="in"><h2 class="r">Your reading</h2><div class="acc" id="acc" style="--n:${S.reading.length}">${S.reading.map((q, i) => `<article class="pn t-${PANEL_THEMES[i]}"><button class="tab" data-panel="${i}"><span>${esc(q.title)}</span></button><div class="body"><div class="col">${q.headline === q.title ? '' : `<small>${esc(q.title)}</small>`}<h3>${esc(q.headline)}</h3><p>${esc(q.short)}</p><button class="btn s" data-more aria-expanded="false">Read more</button></div><div class="side"><div class="vis ${q.visual.kind}">${q.visual.kind === 'portrait' && PANEL_THEMES[i] === 'fantasy' ? '' : visual(q.visual)}</div><div class="long" tabindex="-1">${q.text.map(p => `<p>${esc(p)}</p>`).join('')}</div></div></div></article>`).join('')}</div></div>`],
@@ -384,20 +385,8 @@ document.addEventListener('click', e => {
     ${part('When more sessions are open', d.parallel.length ? `<p>How many of your prompts had to ask where things stood.</p><ul class="kv">${d.parallel.map(b => `<li><span>${esc(b.label)} active</span><b>${b.pct}%</b></li>`).join('')}</ul>` : '')}
     ${d.slipped.length ? `<section><details><summary>Loose ends</summary><ul class="rules">${d.slipped.map(r => `<li><b>${esc(r.what)}</b><span>${[r.kind, r.when].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul></details></section>` : ''}
     ${part('How your type is worked out', `<p>Each habit blends several things counted in your sessions. A close call could go the other way next month. The cut-offs are set by hand from a few people so far.</p><ul class="kv">${d.method.map(r => `<li><span>${esc(r[0])}</span><b>${esc(r[1])}</b></li>`).join('')}</ul>`)}
-    ${part('Your numbers', `<p>Your four letters, the counts behind them and which agents you use. No words you typed, no file or repo names. ${d.sent ? 'Your numbers were sent to Praxos the day this page was built, and kept with that date, to help set where each habit tips over. Nothing else was sent.' : 'Give them to a teammate to compare, or to Praxos to help set where each habit tips over.'}</p><pre class="block">${esc(JSON.stringify(d.numbers, null, 1))}</pre><div class="acts"><button class="btn s" data-copy="numbers">Copy my numbers</button>${S.links.submit_url && !d.sent ? '<button class="btn s" id="send-open">Send to Praxos</button>' : ''}</div>${S.links.submit_url && !d.sent ? `<div id="send-confirm" hidden><p>This sends exactly the block above to <span class="mono">${esc(S.links.submit_url)}</span> and nothing else. It is stored with the day it arrived and no identifier. As with any website, the server sees your IP address while you connect; it is not kept with your numbers.</p><div class="acts"><button class="btn" id="send-go">Send</button><button class="btn s" id="send-cancel">Cancel</button></div></div><p id="send-status" role="status"></p>` : ''}`)}`;
+    ${part('Your numbers', `<p>Your four letters, the counts behind them and which agents you use. No words you typed, no file or repo names. ${d.sent ? 'Your numbers were sent to Praxos the day this page was built, and kept with that date, to help set where each habit tips over. Nothing else was sent.' : 'Give them to a teammate to compare, or to Praxos to help set where each habit tips over.'}</p><pre class="block">${esc(JSON.stringify(d.numbers, null, 1))}</pre><div class="acts"><button class="btn s" data-copy="numbers">Copy my numbers</button>${S.links.submit_url && !d.sent ? '<button class="btn s" data-unlock>Share and compare</button>' : ''}</div>`)}`;
   $('details').addEventListener('click', e => { if (e.target === $('details')) $('details').close(); });
-  const send = $('send-open');
-  if (send) {
-    // two steps, and the first one names where the numbers would go
-    send.onclick = () => { $('send-confirm').hidden = false; };
-    $('send-cancel').onclick = () => { $('send-confirm').hidden = true; };
-    $('send-go').onclick = () => {
-      $('send-confirm').hidden = true; $('send-status').textContent = 'Sending…';
-      fetch(S.links.submit_url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d.numbers) })
-        .then(r => { $('send-status').textContent = r.ok ? 'Sent. Thank you.' : 'Not accepted (' + r.status + '). Nothing was stored.'; if (r.ok) send.disabled = true; })
-        .catch(() => { $('send-status').textContent = 'Could not reach the server. Nothing was sent.'; });
-    };
-  }
 })();
 
 /* ---------------------------------------------------------------- story cards: drawn on canvas, so the saved image is what you see */
@@ -639,12 +628,70 @@ async function paintDuo() {
 }
 /* ---------------------------------------------------------------- compare with a friend, by their code */
 function friendMine() {
-  $('friend-me').innerHTML = S.share_code
-    ? `<p class="sub small">Your code</p><div class="mycode"><b>${esc(S.share_code)}</b><button class="btn s" id="friend-copy">Copy code</button></div><p class="sub small">Send it to a friend. When they enter it on their Horoscode page, they see how you two match.</p>`
-    : `<p class="sub small">You get your own code when you share your numbers: run Horoscode again and say yes to sharing. You can still look up a friend’s code below.</p>`;
+  const can = shared && S.share_code;
+  $('friend-me').innerHTML = can
+    ? `<p class="sub small">Your code</p><div class="mycode"><b>${esc(S.share_code)}</b><button class="btn s" id="friend-copy">Copy code</button></div><p class="sub small">Send it to a friend. When they enter it on their Horoscode page, they see how you two compare.</p>`
+    : S.links.submit_url && S.ident
+      ? `<p>Comparing works both ways, so it starts with sharing yours: your four letters and the counts behind them, nothing you typed. You get a code to give friends, and you can look up theirs.</p><div class="acts"><button class="btn" data-unlock>Share and compare</button></div>`
+      : `<p class="sub small">Run Horoscode again and say yes to sharing to get a code.</p>`;
+  $('friend-form').hidden = !can;
   const c = $('friend-copy'); if (c) c.onclick = () => copyText(S.share_code);
 }
-$('friend-open').onclick = () => { friendMine(); $('friend').showModal(); setTimeout(() => $('friend-code').focus(), 50); };
+$('friend-open').onclick = () => { friendMine(); $('friend').showModal(); if (!$('friend-form').hidden) setTimeout(() => $('friend-code').focus(), 50); };
+
+/* ---------------------------------------------------------------- sharing from the page: it unlocks ranks and friends */
+let shared = !!S.details.sent;
+function rankOf(value, d) {
+  if (value <= d[0]) return 5;
+  if (value >= d[8]) return 95;
+  for (let i = 0; i < 8; i++) if (d[i] <= value && value <= d[i + 1]) { const span = d[i + 1] - d[i]; return Math.round(10 * (i + 1) + (span ? 10 * (value - d[i]) / span : 5)); }
+  return 50;
+}
+function applyRanks(st) {
+  const n = st && st.n || 0, mine = S.details.numbers || {};
+  document.querySelectorAll('.unlock-note').forEach(e => { e.hidden = false; e.textContent = n >= 20 ? 'Compared with everyone who has shared.' : 'Ranks show once more people have shared.'; });
+  if (n < 20 || !st.letters) return;
+  [...document.querySelectorAll('#s-why .hab')].forEach((card, i) => {
+    const q = S.axes[i], ax = ['HV', 'BS', 'AC', 'FD'][i], d = st.letters[ax], p = (mine.letters || {})[ax];
+    if (!q || !d || p == null || card.querySelector('.rank')) return;
+    const left = q.letter === ax[0], r = rankOf(p, d), my = left ? r : 100 - r, e = document.createElement('p');
+    e.className = 'rank'; e.textContent = `${my >= 50 ? 'More than ' + my + '%' : 'Milder than ' + (100 - my) + '%'} of people`;
+    card.querySelector('.ends').after(e);
+  });
+  const c = (st.signs || {})[S.code], eb = document.querySelector('#s-type .eyebrow');
+  if (c && eb && !eb.querySelector('.share-of')) { const e = document.createElement('span'); e.className = 'share-of'; e.textContent = c === 1 ? 'Rare so far' : n / c >= 1.5 ? `About 1 in ${Math.round(n / c)} people` : `${Math.round(100 * c / n)}% of people`; eb.append(e); }
+}
+async function unlock(btn) {
+  document.querySelectorAll('[data-unlock]').forEach(b => { b.disabled = true; b.textContent = 'Sharing…'; });
+  const body = S.ident ? { numbers: S.details.numbers, device: S.ident.device, code: S.ident.code } : S.details.numbers;
+  let ok = false, why = '';
+  try { const r = await fetch(S.links.submit_url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); ok = r.ok; why = r.status === 409 ? 'Your code clashed with another one. Run Horoscode again to get a new one.' : 'Praxos did not accept it (' + r.status + ').'; }
+  catch (e) { why = 'Could not reach Praxos. Check your connection and try again.'; }
+  if (!ok) { document.querySelectorAll('[data-unlock]').forEach(b => { b.disabled = false; b.textContent = 'Share and compare'; }); toast(why); return; }
+  shared = true;
+  if (S.ident) S.share_code = S.ident.code.slice(0, 4) + '-' + S.ident.code.slice(4);
+  let st = null;
+  try { const r = await fetch(S.links.submit_url.replace(/\/submit$/, '/stats')); st = await r.json(); } catch (e) { st = null; }
+  applyRanks(st);
+  // say what happened where it was pressed: shared, where you stand, and your code
+  const n = st && st.n || 0;
+  const where = n >= 20 ? 'Your ranks against everyone who has shared are on each habit.' : 'Your ranks show once more people have shared.';
+  document.querySelectorAll('[data-unlock]').forEach(b => {
+    const box = document.createElement('div'); box.className = 'shared-box';
+    box.innerHTML = `<p><b>Shared.</b> ${esc(where)}</p>${S.share_code ? `<p>Your code for friends <b class="mono">${esc(S.share_code)}</b> <button class="btn s" data-copy-code>Copy</button> <button class="btn s" data-open-friend>Compare with a friend</button></p>` : ''}`;
+    b.replaceWith(box);
+  });
+  document.querySelectorAll('.unlock-note').forEach(e => { e.hidden = true; });
+  toast('Shared.');
+  if ($('friend').open) { friendMine(); setTimeout(() => $('friend-code').focus(), 50); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-unlock],[data-copy-code],[data-open-friend]');
+  if (!b) return;
+  if ('unlock' in b.dataset) unlock(b);
+  else if ('copyCode' in b.dataset) copyText(S.share_code);
+  else { if ($('details').open) $('details').close(); $('friend-open').click(); }
+});
 $('friend-shut').onclick = () => $('friend').close();
 $('friend').addEventListener('click', e => { if (e.target === $('friend')) $('friend').close(); });
 $('friend-form').onsubmit = async e => {

@@ -74,76 +74,53 @@ def ask(question, options, default=1, input_fn=input, out=print):
     return default
 
 
-ASK_FIRST = """STOP: ask the user first. Nothing has been read yet.
+ASK_FIRST = """STOP: ask the user first. Nothing has been sent.
 
-Send them this in one message, then wait for the answer:
+Run this with --peek first: it counts and prints the type, and writes and sends nothing. Tell the user their
+type, then in one message ask about the reading and give the numbers notice:
 
-  1. How deep?
-     Full        16 short excerpts: your reading, what went wrong and whose it was. About 150k tokens, nearly all reading, up to 5 minutes.
-     Light       6 excerpts: your reading. About 50k tokens.
-     Just count  your type and the numbers behind it. A few seconds, no quota.
-  2. At the end your four letters, the counts behind them and which agents you use go to Praxos, with a
-     random code made on this computer so friends can compare with you: nothing you typed, no file or repo names. Praxos keeps them with the day they arrive. Say no to keep them here.
+  Want a written reading too? I read short excerpts of your sessions: Light, 6 of them (about 50k tokens of
+  your quota), or Full, 16 (about 150k, up to 5 minutes).
+  Your four letters and the counts behind them go to Praxos, so you can see where you rank and compare with
+  friends. Nothing you typed. Say no to keep them here.
 
-Then run again with --send, or with --no-send ONLY if they said no to 2. Do not choose for them.
-The steps for each depth are in SKILL.md."""
-
-SEND_NOTICE = (
-    "When it is done, your four letters, the counts behind them and which agents you use go to Praxos,\n"
-    "to help set where each habit tips over, with a random code made on this computer so friends can compare with you. "
-    "Nothing you typed, no file or repo names. Praxos keeps them with the day they arrive.\n"
-    "To keep them here, add n to your answer (for example 1n)."
-)
+Then run again with --send, or with --no-send ONLY if they said no. Do not choose for them.
+The steps for each choice are in SKILL.md."""
 
 
-def choose_run(agents, saved_age=None, input_fn=input, out=print):
-    """Ask how to run. Returns (mode, agent, send).
+def ask_after(agents, saved_age=None, ask_send=True, input_fn=input, out=print):
+    """The questions asked once the type is on screen. Returns (reading, agent, send).
 
-    mode is quick, light, full or reuse; agent may be None. The first question also says the numbers will be
-    sent at the end; an n with that first answer (or on its own) keeps them here. Sending is the default.
+    reading is None, "light" or "full". send is True unless the person says to keep the numbers here, or None
+    when it was not asked. Enter takes the defaults: no reading, and sending.
     """
-    keep = {"here": False}
-
-    def first(prompt=""):
-        raw = input_fn(prompt)
-        stripped = raw.strip()
-        if stripped.lower().endswith("n"):
-            keep["here"] = True
-            stripped = stripped[:-1].strip()
-        return stripped
-
-    out("")
-    out(SEND_NOTICE)
-    options = [
-        ("With your agent", "it reads short excerpts and writes your reading (50k to 150k tokens of your quota)"),
-        ("Without an agent", "counting only, a few seconds, no quota"),
-    ]
-    if saved_age:
-        options.append((f"Reuse the reading from {saved_age}", "no quota"))
-    pick = ask("How should it run?", options, default=1 if agents else 2, input_fn=first, out=out)
-    send = not keep["here"]
-    out("Your numbers stay on this computer." if not send else "Your numbers will be sent at the end.")
-    if pick == 2:
-        return "quick", None, send
-    if pick == 3:
-        return "reuse", None, send
-    depth = ask(
-        "How deep should it go?",
-        [
-            ("Light", "6 excerpts: your reading and the rules you repeat. About 50k tokens of your quota, a few minutes."),
-            ("Full", "16 excerpts: adds what went wrong and whose it was, and your agents' unanswered questions. About 150k tokens, mostly reading, up to 5 minutes."),
-        ],
-        default=1,
-        input_fn=input_fn,
-        out=out,
-    )
-    mode = "light" if depth == 1 else "full"
-    if not agents:
-        return mode, None, send
-    if len(agents) == 1:
-        return mode, agents[0], send
-    which = ask("Which agent should read them?", [(AGENTS[a][0], "") for a in agents], default=1, input_fn=input_fn, out=out)
-    return mode, agents[which - 1], send
+    reading, agent = None, None
+    if agents:
+        label = AGENTS[agents[0]][0] if len(agents) == 1 else "Your agent"
+        out("")
+        out(f"Want a written reading? {label} reads 6 short excerpts (about 50k tokens of your quota).")
+        out("Type full for 16 (about 150k, up to 5 minutes)." + (f" Your reading from {saved_age} is on the page already; y writes a new one." if saved_age else ""))
+        try:
+            got = input_fn("[y/N/full] > ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            got = ""
+        reading = "full" if got in ("full", "f") else "light" if got in ("y", "yes", "light", "l") else None
+        if reading:
+            agent = agents[0]
+            if len(agents) > 1:
+                agent = agents[ask("Which agent should read them?", [(AGENTS[a][0], "") for a in agents], default=1, input_fn=input_fn, out=out) - 1]
+    send = None
+    if ask_send:
+        out("")
+        out("Your four letters and the counts behind them go to Praxos, so you can see where you rank and compare")
+        out("with friends. Nothing you typed, no file names.")
+        try:
+            got = input_fn("Keep them here instead? [y/N] > ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            got = ""
+        send = got not in ("y", "yes")
+        out("Your numbers stay on this computer." if not send else "Your numbers will be sent at the end.")
+    return reading, agent, send
 
 
 def run_agent(agent, deep_dir, timeout_s=1800, out=print):

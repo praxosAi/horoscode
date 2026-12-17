@@ -8,7 +8,7 @@ import sys
 import time
 
 from . import guide
-from .adapters import TOOLS, detect_format, discover_sessions, keep_own_sessions, local_tz_name, pick_sessions
+from .adapters import TOOLS, detect_format, discover_sessions, drop_automated, keep_own_sessions, local_tz_name, pick_sessions
 from .ingest import build_seed_cohort, load_audit_report
 from .render import write_html
 
@@ -34,7 +34,7 @@ def rebuild_command(args, auto):
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(
-        description="Convert AI coding session telemetry or audit results into a self-contained HTML report page."
+        description="Build your Horoscode page from the coding-agent sessions on this computer."
     )
     src = p.add_mutually_exclusive_group(required=False)
     src.add_argument("--run-dir", help=argparse.SUPPRESS)
@@ -55,6 +55,8 @@ def parse_args(argv=None):
     send = p.add_mutually_exclusive_group()
     send.add_argument("--send", dest="send", action="store_const", const=True, default=None, help="Send your numbers (four letters and counts, nothing you typed) to Praxos when done. Asked at a terminal; yes unless you say no")
     send.add_argument("--no-send", dest="send", action="store_const", const=False, help="Keep your numbers on this computer. Agents: only when the person said no")
+    p.add_argument("--peek", action="store_true", help="Count and print the type only; write and send nothing. For agents, before they ask")
+    p.add_argument("--include-automated", action="store_true", help="Also count sessions a program started: headless runs, subagents, scheduled routines")
     p.add_argument("--no-open", action="store_true", help="Do not open the finished page in the browser")
     p.add_argument("--prepare-deep", metavar="DIR", help="Write a bounded sample of session excerpts plus TASK.md into DIR for your own agent to read")
     p.add_argument("--light", action="store_true", help="With --prepare-deep: 6 excerpts, rules and reading only (about a third of the quota)")
@@ -111,7 +113,7 @@ def main(argv=None):
     sources = None
     if not (args.run_dir or args.run_dirs or args.jsonl or args.input_json):
         # Nobody to ask here (an agent is running this): the question has to have been put to the person first.
-        if args.send is None and not guide.at_a_terminal():
+        if args.send is None and not args.peek and not guide.at_a_terminal():
             print(guide.ASK_FIRST)
             return 2
         found = discover_sessions(days=args.days, tools=args.tools, min_bytes=50_000)
@@ -121,6 +123,14 @@ def main(argv=None):
         found, n_other = keep_own_sessions(found)
         if n_other:
             print(f"Left out {n_other} sessions recorded under another account (a teammate's, restored here).")
+        if not args.include_automated:
+            found, auto = drop_automated(found)
+            if auto:
+                parts = {"headless": "run headless by a script", "subagent": "subagents an agent started", "repeated": "opened with the same long prompt, like a scheduled routine"}
+                print(f"Left out {sum(auto.values())} sessions a program started ({'; '.join(f'{n} {parts[k]}' for k, n in auto.items())}). Add --include-automated to count them.")
+            if not found:
+                print("Every session found looks automated. Run again with --include-automated to count them anyway.", file=sys.stderr)
+                return 1
         found = pick_sessions(found, args.max_sessions or len(found))
         args.jsonl = [s["path"] for s in found]
         sources = {t: sum(1 for s in found if s["tool"] == t) for t in TOOLS if any(s["tool"] == t for s in found)}
@@ -136,15 +146,13 @@ def main(argv=None):
         days = int((time.time() - os.path.getmtime(path)) // 86400)
         return "today" if days < 1 else "yesterday" if days == 1 else f"{days} days ago"
 
-    guided, agent = False, None
-    explicit = args.prepare_deep or args.deep or args.no_deep or args.reading
+    guided, agent, count_first, agents = False, None, False, []
+    explicit = args.prepare_deep or args.deep or args.no_deep or args.reading or args.peek
     if args.jsonl and not explicit:
         agents = guide.available_agents() if args.agent == "auto" else ([args.agent] if args.agent in guide.AGENTS else [])
         mode = args.mode
         if mode is None and sources and guide.at_a_terminal():
-            mode, agent, chosen = guide.choose_run(agents, saved_age=_age(_saved()) if _saved() else None)
-            if args.send is None:
-                args.send = chosen
+            count_first = True  # count now, show the type, then ask about the reading and the numbers
         elif mode in ("light", "full"):
             agent = agents[0] if agents else None
         if mode == "quick":
@@ -159,7 +167,7 @@ def main(argv=None):
         if stats:
             set_live_cohort(stats)
             if stats["n"] >= MIN_COHORT:
-                print(f"Comparing you with {stats['n']} shared runs.")
+                print("Comparing you with everyone who has shared.")
 
     if args.prepare_deep:
         if not args.jsonl:
@@ -208,19 +216,54 @@ def main(argv=None):
         verify_git=args.verify_git,
     )
 
-    report["session"]["tz"] = (tz_name if tz_name != "local" else "local") if args.jsonl else None
-    by_tool = sources
-    if args.jsonl and not by_tool:
-        found_tools = [detect_format(p) for p in args.jsonl]
-        by_tool = {t: found_tools.count(t) for t in TOOLS if t in found_tools}
-    if by_tool:
-        report["session"]["sources"] = by_tool
-    from .telemetry import live_cohort
+    def finish(report):
+        report["session"]["tz"] = (tz_name if tz_name != "local" else "local") if args.jsonl else None
+        by_tool = sources
+        if args.jsonl and not by_tool:
+            found_tools = [detect_format(p) for p in args.jsonl]
+            by_tool = {t: found_tools.count(t) for t in TOOLS if t in found_tools}
+        if by_tool:
+            report["session"]["sources"] = by_tool
+        from .telemetry import live_cohort
 
-    if live_cohort():
-        report["comparison"] = live_cohort()
-    if args.name:
-        report["person_name"] = args.name
+        if live_cohort():
+            report["comparison"] = live_cohort()
+        if args.name:
+            report["person_name"] = args.name
+        return report
+
+    finish(report)
+    arch = report["archetype"]
+    type_line = f"{arch['primary']['name']} ({arch['builder_code']['code']}), closest other: {arch['runner_up']['name']}"
+    if args.peek:
+        print(f"Type: {type_line}\nNothing was written or sent. Ask the user about the reading and their numbers (see SKILL.md), then run again with --send or --no-send.")
+        return 0
+    if count_first:
+        print(f"\nYou're {'' if arch['primary']['name'].startswith('The ') else 'an ' if arch['primary']['name'][0] in 'AEIOU' else 'a '}{arch['primary']['name']} ({arch['builder_code']['code']}). Closest other: {arch['runner_up']['name']}.")
+        reading, agent, chosen = guide.ask_after(agents, saved_age=_age(_saved()) if _saved() else None, ask_send=args.send is None)
+        if args.send is None:
+            args.send = chosen
+        if args.send:
+            from .telemetry import MIN_COHORT, fetch_stats, set_live_cohort
+
+            stats = fetch_stats()
+            if stats:
+                set_live_cohort(stats)
+                if stats["n"] >= MIN_COHORT and stats.get("midpoints"):  # cut-offs from everyone: count again with them
+                    print("Comparing you with everyone who has shared.")
+                    report = finish(load_audit_report(jsonl_paths=args.jsonl, label=args.label, tz_name=tz_name, seed_cohort_path=args.seed_cohort, verify_git=args.verify_git))
+        if reading and agent:
+            from .deep import numbers_for_reading, prepare_deep
+
+            args.prepare_deep, args.light = DEEP_DIR, reading == "light"
+            manifest = prepare_deep(args.jsonl, DEEP_DIR, tz_name=tz_name, n_excerpts=6 if args.light else 16, light=args.light,
+                                    numbers=numbers_for_reading(report), rebuild_command=rebuild_command(args, auto=True))
+            print(f"Wrote {len(manifest)} excerpts from {len({m['sid'] for m in manifest})} sessions to {DEEP_DIR}")
+            if guide.run_agent(agent, DEEP_DIR, timeout_s=args.agent_timeout * 60):
+                args.deep = os.path.join(DEEP_DIR, "findings.json")
+                print(f"Added your reading to the page. The excerpts are still in ./{DEEP_DIR}; delete that folder when you are done, and do not commit it.")
+            else:
+                print(f"No reading this time: the agent did not finish. The excerpts are in ./{DEEP_DIR}; ask your agent to follow {DEEP_DIR}/TASK.md, then run this again.")
     saved = _saved()
     if saved and sources and not args.deep and not args.no_deep:
         print(f"Using the deep pass from {_age(saved)} ({saved}). Add --no-deep to leave it out.")
@@ -246,7 +289,7 @@ def main(argv=None):
 
     from .telemetry import build_numbers, identity, mark_sent, send_numbers, sent_today, show_code
 
-    ident = identity(create=bool(args.send))
+    ident = identity(create=True)  # local only: two random values, so a Share button on the page uses the same code
     if args.send and sent_today():
         report["numbers_sent"] = True
         print("Your numbers already went to Praxos today, so they were not sent again.")
@@ -255,9 +298,11 @@ def main(argv=None):
         report["numbers_sent"] = ok
         if ok:
             mark_sent()
-        print("Sent your numbers to Praxos. Thank you." if ok else f"Your numbers were not sent: {why}. The page has a Send button under Details.")
+        print("Sent your numbers to Praxos. Thank you." if ok else f"Your numbers were not sent: {why}. The page has a Share and compare button.")
     elif args.send is None and sources:
-        print("Your numbers stayed on this computer. To share them, add --send, or use the button under Details.")
+        print("Your numbers stayed on this computer. To see where you rank and compare with friends, press Share and compare on the page, or run again with --send.")
+    if ident and not report.get("numbers_sent"):
+        report["ident"] = {"device": ident["device"], "code": ident["code"]}  # for the page's own Share button
     if ident and ident.get("registered"):
         report["share_code"] = show_code(ident["code"])
         print(f"Your code for comparing with friends: {report['share_code']}")

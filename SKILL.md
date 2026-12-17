@@ -7,33 +7,38 @@ description: Read the user's own coding-agent sessions on this machine (Claude C
 
 Builds one self-contained HTML page from session logs already on this machine.
 
-## Step 1: ask, then wait
+## Step 1: count, then ask
 
-**Before you run any command, ask the user these two things in one message, then stop and wait for the answer.** Do this every time, even if they said "run it", named a depth, or told you to open the page. If you have a tool for asking the user questions, use it.
+`CLI` means `python3 <this skill's folder>/praxos-audit-cli.py`. On Windows use `python` or `py -3`, because `python3` is often only a link to the Microsoft Store. Run every command from the same folder.
 
-> I'll read your coding-agent sessions on this computer and build your Horoscode page. Two things first:
+Count first. This reads the sessions on this computer, prints the type, and writes and sends nothing:
+
+```bash
+CLI --peek
+```
+
+Then tell the user their type in one sentence and, in the same message, ask about the reading and give the numbers notice, in about these words. Wait for the answer. If you have a tool for asking the user questions, use it.
+
+> You're a **Side-Quest Giver** (HBCF). Want the written reading too? I read short excerpts of your sessions:
+> - **Light**: 6 excerpts, your reading and the rules you keep repeating. About 50k tokens of your quota.
+> - **Full**: 16 excerpts, also what went wrong and whose it was. About 150k tokens, up to 5 minutes.
 >
-> **1. How deep?**
-> - **Full**: I read 16 short excerpts and write your reading, what went wrong and whose it was. About 150k tokens of your quota, nearly all of it reading, and up to 5 minutes.
-> - **Light**: I read 6 and write your reading. About 50k tokens.
-> - **Just count**: your type and the numbers behind it. A few seconds, no quota.
->
-> **2. Your numbers.** At the end I'll send Praxos your four letters, the counts behind them and which agents you use, with a random code made on this computer so friends can compare with you: nothing you typed, no file or repo names. Praxos keeps them with the day they arrive. Say no if you'd rather keep them here.
+> Your four letters and the counts behind them go to Praxos, so you can see where you rank and compare with friends: nothing you typed, no file or repo names. Say no if you'd rather keep them here.
 
 How to read the answer:
 
-- A depth and nothing about numbers means **send**. Only a no to question 2 means do not send.
-- "Go", "yes" or "sure" without a depth means Light, and send.
-- If they already named a depth before you asked, still ask, and mark that one as their choice.
-- Only if nobody can answer (a scheduled or headless run): just count, and do not send.
+- An answer about the reading and nothing about the numbers means **send**. Only a no to the numbers means do not send.
+- "No reading", "just the type" or "skip" means no reading, and send.
+- If they named a depth before you asked, still give the numbers notice and wait.
+- Only if nobody can answer (a scheduled or headless run): no reading, and do not send.
 
-From here on, `SEND` below means `--send`, or `--no-send` **if the user said no**. Put it on every command. Never choose `--no-send` yourself to avoid asking. Without either flag the tool stops and tells you to ask.
+From here on, `SEND` means `--send`, or `--no-send` **if the user said no**. Put it on every command. Never choose `--no-send` yourself to avoid asking. Without either flag the tool stops and tells you to ask.
 
 ## Step 2: run it
 
-`CLI` means `python3 <this skill's folder>/praxos-audit-cli.py`. On Windows use `python` or `py -3`, because `python3` is often only a link to the Microsoft Store. Run every command from the same folder. If you know the user's first name, add `--name <first name>` to the command that builds the page; if not, leave it out.
+If you know the user's first name, add `--name <first name>` to the command that builds the page; if not, leave it out.
 
-**Just count:**
+**No reading:**
 
 ```bash
 CLI SEND --out ./praxos-audit.html
@@ -49,7 +54,7 @@ CLI SEND --deep ./praxos-audit-deep/findings.json --out ./praxos-audit.html
 
 **Full:** the same two commands without `--light`, in `./praxos-audit-deep-full`.
 
-Then tell the user their type in one sentence (the command prints it), whether their numbers were sent, and the path of the page. The tool opens the page by itself; add `--no-open` if they asked you not to. Do not list the evidence; the page reveals it step by step.
+Then tell the user whether their numbers were sent, their code for comparing with friends if the command printed one, and the path of the page. The tool opens the page by itself; add `--no-open` if they asked you not to. Do not list the evidence; the page reveals it step by step.
 
 ### Notes on the reading
 

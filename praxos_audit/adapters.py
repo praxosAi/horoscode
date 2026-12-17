@@ -509,6 +509,76 @@ def pick_sessions(found, limit):
     return sorted(kept + rest[: limit - len(kept)], key=lambda s: -s["bytes"])
 
 
+def _started_by_a_program(s):
+    """Why a session was started by a script or another agent rather than a person, from the log's own markers."""
+    path, tool = s["path"], s["tool"]
+    try:
+        if tool == "claude":
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                for i, line in enumerate(fh):
+                    if i > 40:
+                        break
+                    if '"entrypoint":"sdk' in line.replace(" ", ""):
+                        return "headless"
+        elif tool == "codex":
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                meta = (json.loads(fh.readline() or "{}").get("payload") or {})
+            src = meta.get("source")
+            if isinstance(src, dict) and "subagent" in src:
+                return "subagent"
+            if src == "exec" or meta.get("originator") == "codex_exec":
+                return "headless"
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+# openers that agents write themselves when a person resumes or continues a conversation
+RESUMED_RE = re.compile(r"\s*(this session is being continued|continue from where|caveat: the messages below)", re.I)
+
+
+def _first_prompt(s, max_rows=300):
+    try:
+        for i, r in enumerate(iter_rows(s["path"], s["tool"])):
+            if i > max_rows:
+                break
+            if r.get("type") == "user":
+                t = " ".join(_texts_of((r.get("message") or {}).get("content")))
+                if t.strip() and not t.lstrip().startswith("<"):
+                    return t.strip()
+    except Exception:
+        pass
+    return None
+
+
+def drop_automated(found, min_template_chars=80, min_repeats=3):
+    """Leave out sessions a program started: headless runs, agents' subagents, and scheduled routines.
+
+    Routines run in an ordinary window carry no marker, so a long first prompt that starts three or more sessions,
+    once numbers are ignored, counts as a template. Short openers ("continue", "hi") never do.
+    Returns (kept, {reason: count}).
+    """
+    reasons, firsts = {}, {}
+    for s in found:
+        why = _started_by_a_program(s)
+        if why:
+            reasons[s["path"]] = why
+            continue
+        text = _first_prompt(s)
+        if text and len(text) >= min_template_chars and not RESUMED_RE.match(text):
+            key = re.sub(r"\s+", " ", re.sub(r"[0-9a-f]{7,}|\d+", "#", text.lower()))[:240]
+            firsts.setdefault(key, []).append(s["path"])
+    for paths in firsts.values():
+        if len(paths) >= min_repeats:
+            for p in paths:
+                reasons[p] = "repeated"
+    kept = [s for s in found if s["path"] not in reasons]
+    counts = {}
+    for why in reasons.values():
+        counts[why] = counts.get(why, 0) + 1
+    return kept, counts
+
+
 def keep_own_sessions(found):
     """Drop sessions recorded under a different account than most of this machine's sessions.
 

@@ -20,8 +20,12 @@ setTimeout(async () => {
     { const other = all('#map button').find(b => !/You/.test(b.textContent)); other.click(); q('[data-duo]').click(); await wait(400); q('#duo-b').value = 'Sam'; q('#duo-b').dispatchEvent(new Event('input')); await wait(400);
       R.duoOpen = q('#duo').open; R.duo = !blank(q('#duo-cv')) && /Sam/.test(q('#duo-cv').getAttribute('aria-label') || ''); q('#duo-shut').click(); R.duoClosed = !q('#duo').open; }
     q('[data-back]').click(); R.typeBack = q('#w1').classList.contains('off');
-    { const real = window.fetch; window.fetch = async u => ({ status: 200, ok: true, json: async () => ({ sign: 'VBCD', letters: { HV: 0.3, BS: 0.6, AC: 0.4, FD: 0.2 }, prompts: 900, active_days: 30, facets: { 'HV.live': 1.2, 'HV.parallel': 4, 'BS.multi_ask': 20, 'AC.leash': 9, 'AC.cuts': 1.1, 'FD.gap': 300, 'FD.skim': 5 }, day: '2026-12-14' }), u });
-      q('#friend-open').click(); q('#friend-code').value = 'zz'; q('#friend-form').requestSubmit(); await wait(50); R.friendBad = /8 letters/.test(q('#friend-out').textContent);
+    { const real = window.fetch, posts = []; window.fetch = async (u, o) => { if (o && o.method === 'POST') { posts.push(JSON.parse(o.body)); return { status: 204, ok: true }; }
+        if (/\/stats$/.test(u)) return { status: 200, ok: true, json: async () => ({ n: 25, letters: { HV: [0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9], BS: [0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9], AC: [0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9], FD: [0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9] }, signs: { [document.querySelector('#s-type .eyebrow b').textContent]: 5 } }) };
+        return { status: 200, ok: true, json: async () => ({ sign: 'VBCD', letters: { HV: 0.3, BS: 0.6, AC: 0.4, FD: 0.2 }, prompts: 900, active_days: 30, facets: { 'HV.live': 1.2, 'HV.parallel': 4, 'BS.multi_ask': 20, 'AC.leash': 9, 'AC.cuts': 1.1, 'FD.gap': 300, 'FD.skim': 5 }, day: '2026-12-14' }) }; };
+      q('#friend-open').click(); R.lockedFirst = q('#friend-form').hidden && !!q('#friend [data-unlock]');
+      if (q('#friend [data-unlock]')) { q('#friend [data-unlock]').click(); await wait(300); }
+      R.unlocked = !q('#friend-form').hidden && posts.length === 1 && 'numbers' in posts[0] && document.querySelectorAll('#s-why .rank').length > 0 && !document.querySelector('[data-unlock]') && /Shared\./.test((document.querySelector('.shared-box') || {}).textContent || ''); q('#friend-code').value = 'zz'; q('#friend-form').requestSubmit(); await wait(50); R.friendBad = /8 letters/.test(q('#friend-out').textContent);
       q('#friend-code').value = '7k2m-qx4p'; q('#friend-form').requestSubmit(); await wait(200); await wait(400); R.friend = q('#vs').open && /biggest difference/i.test(q('#vs-body').textContent) && !blank(q('#vs-cv'));
       q('#vs-b').value = 'Sam'; q('#vs-b').dispatchEvent(new Event('input')); await wait(400); R.friendNamed = /Sam/.test(q('#vs-cv').getAttribute('aria-label') || '');
       q('#vs-shut').click(); window.fetch = real; }
@@ -30,7 +34,6 @@ setTimeout(async () => {
     q('[data-fmt=feed]').click(); R.feed = q('#big').height === 1350 && !blank(q('#big')); q('[data-fmt=story]').click(); R.story = q('#big').height === 1920;
     const copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { copied.push(t); return Promise.resolve(); } }, configurable: true });
     q('#info').click(); R.detailsOpen = q('#details').open;
-    const so = q('#send-open'); if (so) { so.click(); R.sendAsks = !q('#send-confirm').hidden && q('#send-confirm').textContent.includes('http'); q('#send-cancel').click(); R.sendCancelled = q('#send-confirm').hidden; }
     all('[data-copy]').forEach(b => b.click()); await wait(50); R.copied = copied.map(t => String(t).slice(0, 60)); q('#shut').click(); R.detailsClosed = !q('#details').open;
     const opened = []; window.open = u => { opened.push(u); return null; }; q('#px').click(); R.post = decodeURIComponent(opened[0] || '').slice(0, 120); q('#li').click(); R.linkedin = /^https:\/\/www\.linkedin\.com\//.test(opened[1] || '');
     const dl = []; HTMLAnchorElement.prototype.click = function () { if (this.download) dl.push(this.download); }; q('#sv').click(); await wait(3000); R.downloads = dl;
@@ -38,6 +41,6 @@ setTimeout(async () => {
     R.requests = performance.getEntriesByType('resource').filter(e => /^http/.test(e.name)).length;
   } catch (e) { R.exception = String(e && e.stack || e); }
   R.errors = window.__errs;
-  R.ok = !R.exception && !R.errors.length && R.ready && R.dots && R.everySceneReached && R.back && R.home && R.oneVisible && R.types === 16 && R.typeBack && R.readMore && !R.cards.join().includes('BLANK') && R.detailsOpen && R.detailsClosed && R.copied.every(Boolean) && R.downloads.length === 1 && R.linkedin && R.cards.length === 3 && R.duo && R.duoClosed && R.friend && R.friendNamed && R.friendBad && R.feed && R.story && !R.badWords && !R.requests && (R.sendAsks === undefined || (R.sendAsks && R.sendCancelled));
+  R.ok = !R.exception && !R.errors.length && R.ready && R.dots && R.everySceneReached && R.back && R.home && R.oneVisible && R.types === 16 && R.typeBack && R.readMore && !R.cards.join().includes('BLANK') && R.detailsOpen && R.detailsClosed && R.copied.every(Boolean) && R.downloads.length === 1 && R.linkedin && R.cards.length === 3 && R.duo && R.duoClosed && R.friend && R.friendNamed && R.friendBad && R.lockedFirst && R.unlocked && R.feed && R.story && !R.badWords && !R.requests && (R.sendAsks === undefined || (R.sendAsks && R.sendCancelled));
   const pre = document.createElement('pre'); pre.id = '__test'; pre.textContent = '@@@' + JSON.stringify(R) + '@@@'; document.body.appendChild(pre);
 }, 500);

@@ -23,34 +23,31 @@ def answers(*replies):
 
 
 class TestQuestions(unittest.TestCase):
-    def test_without_agent_is_counting_only(self):
-        self.assertEqual(guide.choose_run(["claude"], input_fn=answers("2"), out=lambda *_: None), ("quick", None, True))
+    """At a terminal the type comes first; then the reading and the numbers. Enter means no reading, and send."""
 
-    def test_with_agent_asks_depth_then_agent(self):
-        self.assertEqual(guide.choose_run(["claude", "codex"], input_fn=answers("1", "2", "2"), out=lambda *_: None), ("full", "codex", True))
-        self.assertEqual(guide.choose_run(["gemini"], input_fn=answers("", ""), out=lambda *_: None), ("light", "gemini", True))
+    def test_enter_twice_is_no_reading_and_send(self):
+        self.assertEqual(guide.ask_after(["claude"], input_fn=answers("", ""), out=lambda *_: None), (None, None, True))
 
-    def test_reuse_is_offered_only_when_there_is_a_saved_reading(self):
+    def test_reading_depths_and_keeping_the_numbers(self):
+        self.assertEqual(guide.ask_after(["claude"], input_fn=answers("y", "y"), out=lambda *_: None), ("light", "claude", False))
+        self.assertEqual(guide.ask_after(["claude", "codex"], input_fn=answers("full", "2", ""), out=lambda *_: None), ("full", "codex", True))
+
+    def test_no_agent_means_no_reading_question(self):
         said = []
-        self.assertEqual(guide.choose_run(["claude"], saved_age="yesterday", input_fn=answers("3"), out=said.append), ("reuse", None, True))
-        self.assertTrue(any("yesterday" in s for s in said))
-        said.clear()
-        guide.choose_run(["claude"], input_fn=answers("2"), out=said.append)
-        self.assertFalse(any("Reuse" in s for s in said))
-
-    def test_no_agent_defaults_to_counting_and_bad_input_falls_back(self):
-        self.assertEqual(guide.choose_run([], input_fn=answers(""), out=lambda *_: None), ("quick", None, True))
-        self.assertEqual(guide.ask("q", [("a", ""), ("b", "")], default=2, input_fn=answers("x", "9", "no"), out=lambda *_: None), 2)
-
-    def test_first_question_says_numbers_are_sent_and_n_keeps_them(self):
-        said = []
-        self.assertEqual(guide.choose_run(["claude"], input_fn=answers("2n"), out=said.append), ("quick", None, False))
+        self.assertEqual(guide.ask_after([], input_fn=answers(""), out=said.append), (None, None, True))
+        self.assertFalse(any("reading" in s for s in said))
         self.assertTrue(any("go to Praxos" in s for s in said))
-        self.assertEqual(guide.choose_run(["claude"], input_fn=answers("1 N", "2"), out=lambda *_: None), ("full", "claude", False))
-        self.assertEqual(guide.choose_run(["claude"], input_fn=answers("n", ""), out=lambda *_: None)[2], False)
-        self.assertEqual(guide.choose_run(["claude"], input_fn=answers("", "1"), out=lambda *_: None)[2], True)
 
-    def test_open_report_can_be_switched_off(self):
+    def test_the_numbers_question_is_skipped_when_a_flag_already_decided(self):
+        self.assertEqual(guide.ask_after(["claude"], ask_send=False, input_fn=answers(""), out=lambda *_: None), (None, None, None))
+
+    def test_a_saved_reading_is_mentioned(self):
+        said = []
+        guide.ask_after(["claude"], saved_age="yesterday", input_fn=answers("", ""), out=said.append)
+        self.assertTrue(any("yesterday" in s for s in said))
+
+    def test_ask_and_open_report(self):
+        self.assertEqual(guide.ask("q", [("a", ""), ("b", "")], default=2, input_fn=answers("x", "9", "no"), out=lambda *_: None), 2)
         self.assertFalse(guide.open_report("anything.html"))
 
 
@@ -314,7 +311,8 @@ class TestComparingWithEveryone(unittest.TestCase):
         report = json.load(open(os.path.join(work, "p.json")))
         self.assertEqual(report["comparison"]["n"], 30)
         page = open(os.path.join(work, "p.html"), encoding="utf-8").read()
-        self.assertIn("of 30 runs", page)
+        self.assertRegex(page, r'"rank": ?\d+')  # each habit gets a rank
+        self.assertNotRegex(page, r"30 (people|runs)")  # and the page never says how many have shared
 
         main(["--jsonl", log, "--no-send", "--out", os.path.join(work, "q.html"), "--json-out", os.path.join(work, "q.json")])
         self.assertNotIn("comparison", json.load(open(os.path.join(work, "q.json"))))  # no consent, no call
@@ -384,3 +382,31 @@ class TestCompareWithAFriend(unittest.TestCase):
         for i, p in enumerate(ps[3:]):
             send_numbers(p, ident={"device": f"{i:032x}", "code": f"2222222{'23456789'[i]}", "registered": False})
         self.assertEqual(self.get("/stats")[1]["n"], 7)
+
+
+class TestLeavingOutAutomatedSessions(unittest.TestCase):
+    def _session(self, d, name, tool, lines):
+        p = os.path.join(d, name)
+        with open(p, "w") as fh:
+            fh.write("\n".join(json.dumps(x) for x in lines))
+        return {"path": p, "tool": tool, "bytes": 60_000}
+
+    def test_headless_subagents_and_routines_are_left_out_and_people_are_not(self):
+        from praxos_audit.adapters import drop_automated
+
+        d = tempfile.mkdtemp()
+        human = lambda i, text: [{"type": "user", "entrypoint": "cli", "timestamp": "2026-12-01T10:00:00Z", "message": {"content": text}}]
+        routine = "Every morning: bump the dependencies in this repo, run the tests, and open a pull request if anything changed. Run 4521."
+        resumed = "This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier part."
+        found = [
+            self._session(d, "a.jsonl", "claude", [{"type": "user", "entrypoint": "sdk-cli", "message": {"content": "go"}}]),
+            self._session(d, "b.jsonl", "codex", [{"type": "session_meta", "payload": {"source": {"subagent": {"thread_spawn": {}}}}}]),
+            self._session(d, "c.jsonl", "codex", [{"type": "session_meta", "payload": {"source": "exec", "originator": "codex_exec"}}]),
+            *[self._session(d, f"r{i}.jsonl", "claude", human(i, routine.replace("4521", str(4521 + i)))) for i in range(3)],
+            *[self._session(d, f"s{i}.jsonl", "claude", human(i, resumed)) for i in range(3)],
+            *[self._session(d, f"h{i}.jsonl", "claude", human(i, "continue")) for i in range(4)],
+            self._session(d, "x.jsonl", "codex", [{"type": "session_meta", "payload": {"source": "cli", "originator": "codex-tui"}}]),
+        ]
+        kept, counts = drop_automated(found)
+        self.assertEqual(counts, {"headless": 2, "subagent": 1, "repeated": 3})
+        self.assertEqual(len(kept), 8)  # resumed conversations, short openers and an interactive Codex session stay
